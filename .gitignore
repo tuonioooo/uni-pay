@@ -1,0 +1,10 @@
+# JavaScript
+node_modules/
+.node_modules/
+.eslintcache
+unpackage/
+.DS_Storer
+.vscode
+.hbuilderx
+package-lock.json
+/uniCloud-tcb/database/*.jql
