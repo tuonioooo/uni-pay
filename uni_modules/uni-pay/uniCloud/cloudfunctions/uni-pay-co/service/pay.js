@@ -199,8 +199,12 @@ class service {
 		// 业务逻辑开始-----------------------------------------------------------
 		// 以下代码是为了兼容公测版迁移到正式版的空间
 		let notifySpaceId = spaceId;
-		if (!notifyUrl[notifySpaceId] && notifySpaceId.indexOf("mp-") === 0) {
-			notifySpaceId = notifySpaceId.substring(3);
+		if (!notifyUrl[notifySpaceId]) {
+			if (notifySpaceId.indexOf("mp-") === 0) {
+				notifySpaceId = notifySpaceId.substring(3);
+			} else {
+				notifySpaceId = `mp-${notifySpaceId}`
+			}
 		}
 		// 以上代码是为了兼容公测版迁移到正式版的空间
 		let currentNotifyUrl = notifyUrl[notifySpaceId] || notifyUrl["default"]; // 异步回调地址
