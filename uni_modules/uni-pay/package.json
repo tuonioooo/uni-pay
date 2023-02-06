@@ -10,7 +10,7 @@
     "支付宝",
     "ios内购"
 ],
-  "repository": "https://gitcode.net/dcloud/uni-pay-pages.git",
+  "repository": "https://gitcode.net/dcloud/uni-pay.git",
   "engines": {
     "HBuilderX": "^3.1.0"
   },
