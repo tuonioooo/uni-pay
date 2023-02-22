@@ -198,7 +198,7 @@ common.getNotifyData = function(data) {
 			json = common.parseXML(body);
 		} else {
 			// 微信支付v3
-			json = common.urlStringToJson(body);
+			json = typeof body === "string" ? JSON.parse(body) : body;
 		}
 	} else if (provider === "alipay") {
 		// 支付宝支付
