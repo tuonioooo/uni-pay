@@ -41,6 +41,7 @@ class service {
 			clientInfo,
 			cloudInfo
 		} = data;
+		console.log('httpInfo: ', httpInfo);
 		let path = httpInfo.path;
 		let pay_type = path.substring(notifyPath.length);
 		let provider = pay_type.split("-")[0]; // 获取支付供应商
@@ -87,6 +88,7 @@ class service {
 					notify_date: time,
 					openid,
 					original_data,
+					http_info: httpInfo, // http回调信息，便于丢单时手动触发回调
 				}
 			});
 			//console.log('payOrderInfo: ', payOrderInfo)
