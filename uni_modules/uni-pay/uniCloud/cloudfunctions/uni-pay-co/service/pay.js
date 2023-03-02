@@ -87,8 +87,7 @@ class service {
 					pay_date: time,
 					notify_date: time,
 					openid,
-					original_data,
-					http_info: httpInfo, // http回调信息，便于丢单时手动触发回调
+					original_data: httpInfo // http回调信息，便于丢单时手动触发回调
 				}
 			});
 			//console.log('payOrderInfo: ', payOrderInfo)
