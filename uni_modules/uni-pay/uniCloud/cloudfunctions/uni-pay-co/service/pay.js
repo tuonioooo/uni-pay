@@ -411,7 +411,7 @@ class service {
 			if (typeof payOrderInfo.user_order_success == "undefined" && await_notify) {
 				let whileTime = 0; // 当前循环已执行的时间（毫秒）
 				let whileInterval = 500; // 每次循环间隔时间（毫秒）
-				let maxTime = 5000; // 循环执行时间超过此值则退出循环（毫秒）
+				let maxTime = 20000; // 循环执行时间超过此值则退出循环（毫秒）
 				while (typeof payOrderInfo.user_order_success == "undefined" && whileTime <= maxTime) {
 					await libs.common.sleep(whileInterval);
 					whileTime += whileInterval;
