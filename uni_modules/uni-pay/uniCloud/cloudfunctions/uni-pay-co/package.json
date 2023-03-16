@@ -8,7 +8,7 @@
   "extensions": {},
   "cloudfunction-config": {
     "concurrency": 1,
-    "memorySize": 128,
+    "memorySize": 512,
     "path": "/uni-pay-co",
     "timeout": 60,
     "triggers": [],

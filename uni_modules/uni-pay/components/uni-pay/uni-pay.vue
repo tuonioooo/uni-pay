@@ -1,6 +1,6 @@
 <template>
 	<view class="uni-pay" >
-		
+
 		<!-- PC版收银台弹窗开始 -->
 		<uni-popup v-if="modeCom === 'pc'" ref="payPopup" type="center" :safe-area="false">
 			<view class="pc-pay-popup">
@@ -69,23 +69,23 @@
 					<view v-else-if="options.provider == 'alipay'">请用支付宝扫码支付</view>
 				</view>
 				<button type="primary" @click="_getOrder()">我已完成支付</button>
-				<view class="qrcode-popup-cancel" @click="clearQrcodePopup">暂不支付</view>
+				<view class="qrcode-popup-cancel" @click="closePopup('qrcodePopup')">暂不支付</view>
 			</view>
 		</uni-popup>
 		<!-- 二维码支付弹窗结束 -->
-		
+
 		<!-- 外部浏览器确认支付弹窗开始 -->
 		<uni-popup ref="payConfirmPopup" type="center" :safe-area="false" :animation="false" :mask-click="false">
 			<view class="pay-confirm-popup-content">
 				<view class="pay-confirm-popup-title">请确认支付是否已完成</view>
 				<view><button type="primary" @click="_getOrder()">已完成支付</button></view>
 				<view class="pay-confirm-popup-refresh"><button type="default" @click="_afreshPayment()">支付遇到问题，重新支付</button></view>
-				<view class="pay-confirm-popup-cancel" @click="clearPayConfirmPopup">暂不支付</view>
+				<view class="pay-confirm-popup-cancel" @click="closePopup('payConfirmPopup')">暂不支付</view>
 			</view>
 		</uni-popup>
 		<!-- 外部浏览器确认支付弹窗结束 -->
-		
-		
+
+
 	</view>
 </template>
 
@@ -97,10 +97,10 @@
 	// #ifdef APP
 	import appleiapSdk from "../../js_sdk/appleiap.js"
 	// #endif
-	
+
 	export default {
 		name: "uni-pay",
-		emits: ["success", "cancel", "fail", "create", "mounted"],
+		emits: ["success", "cancel", "fail", "create", "mounted","qrcode"],
 		props: {
 			/**
 			 * Banner广告位id
@@ -245,8 +245,8 @@
 				} else {
 					if (this.modeCom === "pc") {
 						await this._pcChooseProvider(this.currentProviders[0]);
-					} 
-					this.$refs.payPopup.open();
+					}
+					this.openPopup("payPopup");
 				}
 			},
 			// 创建支付
@@ -282,75 +282,91 @@
 				if (options.openid && options.provider === "wxpay") createOrderData.openid = options.openid;
 				// #endif
 				let res = await uniPayCo.createOrder(createOrderData);
-				if (res.errCode === 0) {
+				if (!res.errCode) {
 					this.$emit("create", res);
-					this.res = res;
-					if (res.qr_code) {
-						if (!options.cancel_popup) {
-							// 展示组件自带的二维码弹窗
-							if (this.modeCom === "pc") {
-								this.$refs.payPopup.open();
-								this._pcChooseProvider(options.provider);
-							} else {
-								this.$refs.qrcodePopup.open();
-							}
-						}
-					} else if (res.order) {
-						// #ifdef H5
-						if (res.provider_pay_type === "jsapi") {
-							// 微信公众号支付
-							WeixinJSBridge.invoke("getBrandWCPayRequest", res.order, (res) => {
-								if (res.err_msg == "get_brand_wcpay_request:ok") {
-									// 用户支付成功回调
-									this._getOrder();
-								} else if (res.err_msg == "get_brand_wcpay_request:cancel") {
-									// 用户取消支付回调
-									this.$emit("cancel", res);
-								} else if (res.err_msg == "get_brand_wcpay_request:fail") {
-									// 用户支付失败回调
-									console.error('getBrandWCPayRequest-fail: ', res);
-									this.$emit("fail", res);
-								}
-							});
+					if (res.qr_code && !options.cancel_popup) {
+						this.res = res;
+						// 展示组件内置的二维码弹窗
+						if (this.modeCom === "pc") {
+							this.openPopup("payPopup");
+							this._pcChooseProvider(options.provider);
 						} else {
-							// 外部浏览器支付
-							let codeUrl = res.order.codeUrl;
-							let mwebUrl = res.order.mwebUrl || res.order.mweb_url;
-							setTimeout(() => {
-								this.$refs.payConfirmPopup.open();
-								window.location.href = codeUrl || mwebUrl;
-							}, 200);
+							this.openPopup("qrcodePopup");
 						}
-						// #endif
-						// #ifndef H5
-						uni.requestPayment({
-							// #ifdef APP-PLUS
-							provider: res.provider, // App端此参数必填，可以通过uni.getProvider获取
-							// #endif
-							// #ifdef MP-WEIXIN
-							...res.order,
-							// #endif
-							// #ifdef APP-PLUS || MP-ALIPAY
-							orderInfo: res.order,
-							// #endif
-							...res.order,
-							success:(res)=>{
-								this._getOrder();
-							},
-							fail:(err)=>{
-								if (err.errMsg.indexOf("fail cancel") == -1) {
-									// 发起支付失败
-									console.error("uni.requestPayment:fail", err);
-									this.$emit("fail", err);
-								} else {
-									// 用户取消支付
-									this.$emit("cancel", err);
-								}
-							}
-						});
-						// #endif
+					} else {
+						// 调起支付
+						this.orderPayment(res);
 					}
 				}
+			},
+			// 调起支付
+			orderPayment(res){
+				this.res = res;
+				if (res.qr_code) {
+					this.$emit("qrcode", res);
+				} else if (res.order) {
+					// #ifdef H5
+					if (res.provider_pay_type === "jsapi") {
+						// 微信公众号支付
+						WeixinJSBridge.invoke("getBrandWCPayRequest", res.order, (res) => {
+							if (res.err_msg == "get_brand_wcpay_request:ok") {
+								// 用户支付成功回调
+								this._getOrder();
+							} else if (res.err_msg == "get_brand_wcpay_request:cancel") {
+								// 用户取消支付回调
+								this.$emit("cancel", res);
+							} else if (res.err_msg == "get_brand_wcpay_request:fail") {
+								// 用户支付失败回调
+								console.error('getBrandWCPayRequest-fail: ', res);
+								this.$emit("fail", res);
+							}
+						});
+					} else {
+						// 外部浏览器支付
+						let codeUrl = res.order.codeUrl;
+						let mwebUrl = res.order.mwebUrl || res.order.mweb_url;
+						setTimeout(() => {
+							this.openPopup("payConfirmPopup");
+							window.location.href = codeUrl || mwebUrl;
+						}, 200);
+					}
+					// #endif
+					// #ifndef H5
+					uni.requestPayment({
+						// #ifdef APP-PLUS
+						provider: res.provider, // App端此参数必填，可以通过uni.getProvider获取
+						// #endif
+						// #ifdef MP-WEIXIN
+						...res.order,
+						// #endif
+						// #ifdef APP-PLUS || MP-ALIPAY
+						orderInfo: res.order,
+						// #endif
+						...res.order,
+						success:(res)=>{
+							this._getOrder();
+						},
+						fail:(err)=>{
+							if (err.errMsg.indexOf("fail cancel") == -1) {
+								// 发起支付失败
+								console.error("uni.requestPayment:fail", err);
+								this.$emit("fail", err);
+							} else {
+								// 用户取消支付
+								this.$emit("cancel", err);
+							}
+						}
+					});
+					// #endif
+				}
+			},
+			// 打开弹窗
+			openPopup(name){
+				if (!this.$refs[name].showPopup) this.$refs[name].open();
+			},
+			// 关闭弹窗
+			closePopup(name){
+				this.$refs[name].close();
 			},
 			// 查询订单（查询支付情况）
 			async getOrder(data = {}) {
@@ -443,8 +459,8 @@
 			},
 			// 支付成功后的逻辑
 			paySuccess(res={}) {
-				this.$refs.payPopup.close();
-				this.$refs.payConfirmPopup.close();
+				this.closePopup("payPopup");
+				this.closePopup("payConfirmPopup");
 				this.clearQrcode();
 				if (this.toSuccessPage){
 					// 跳转到支付成功的内置页面
@@ -479,23 +495,15 @@
 					await_notify: true,
 					success: (res) => {
 						if (res.has_paid) {
-							this.$refs.qrcodePopup.close();
+							this.closePopup("qrcodePopup");
 							this.paySuccess(res);
 						}
 					}
 				});
 			},
-			// 关闭二维码支付弹窗
-			clearQrcodePopup(){
-				this.$refs.qrcodePopup.close();
-			},
 			// 重新发起支付
 			_afreshPayment(){
-				this.createOrder();
-			},
-			// 关闭确认弹出
-			clearPayConfirmPopup(){
-				this.$refs.payConfirmPopup.close();
+				this.orderPayment(this.res);
 			},
 			// pc版弹窗选择支付方式
 			_pcChooseProvider(provider){
@@ -551,7 +559,7 @@
 						// 云端请求苹果服务器验证票据
 						let verifyRes = await this.verifyReceiptFromAppleiap({
 							out_trade_no: requestPaymentRes.payment.username,
-							transaction_receipt: requestPaymentRes.transactionReceipt, 
+							transaction_receipt: requestPaymentRes.transactionReceipt,
 							transaction_identifier: requestPaymentRes.transactionIdentifier
 						});
 						if (verifyRes.errCode === 0) {
@@ -601,7 +609,7 @@
 								// 云端请求苹果服务器验证票据
 								let verifyRes = await this.verifyReceiptFromAppleiap({
 									out_trade_no: requestPaymentRes.payment.username,
-									transaction_receipt: requestPaymentRes.transactionReceipt, 
+									transaction_receipt: requestPaymentRes.transactionReceipt,
 									transaction_identifier: requestPaymentRes.transactionIdentifier
 								});
 								if (verifyRes.errCode === 0) {
@@ -640,7 +648,7 @@
 	.uni-pay {
 		--bgcolor: #f3f3f3;
 	}
-	
+
 	/* 手机版收银台弹窗开始 */
 	.mobile-pay-popup {
 		min-height: 70vh;
@@ -673,7 +681,7 @@
 		}
 	}
 	/* 手机版收银台弹窗结束 */
-	
+
 	/* PC版收银台弹窗开始 */
 	.pc-pay-popup {
 		width: 800px;
@@ -725,7 +733,7 @@
 				.pc-pay-popup-complete-button{
 					margin-top: 20px;
 				}
-				
+
 			}
 			.pc-pay-popup-provider-list{
 				width: 300px;
@@ -767,7 +775,7 @@
 						width: 120px;
 					}
 				}
-				
+
 			}
 		}
 	}
@@ -797,14 +805,14 @@
 				font-weight: bold;
 			}
 		}
-		
+
 		.qrcode-popup-cancel{
 			margin-top: 20rpx;
 			text-align: center;
 		}
 	}
 	/* 二维码支付弹窗结束 */
-	
+
 	/* 外部浏览器H5支付弹窗确认开始 */
 	.pay-confirm-popup-content {
 		width: 550rpx;
@@ -825,5 +833,5 @@
 		}
 	}
 	/* 外部浏览器H5支付弹窗确认结束 */
-	
+
 </style>
