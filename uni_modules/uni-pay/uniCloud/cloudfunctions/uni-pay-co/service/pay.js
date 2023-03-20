@@ -84,10 +84,12 @@ class service {
 				dataJson: {
 					status: 1, // 设置为已付款
 					transaction_id: transactionId, // 第三方支付单号
-					pay_date: time,
-					notify_date: time,
+					pay_date: time, // 更新支付时间（暂无法准确获取到支付时间，故用通知时间代替支付时间）
+					notify_date: time, // 更新通知时间
 					openid,
-					original_data: httpInfo // http回调信息，便于丢单时手动触发回调
+					provider, // 更新provider
+					provider_pay_type, // 更新provider_pay_type
+					original_data: httpInfo, // http回调信息，便于丢单时手动触发回调
 				}
 			});
 			//console.log('payOrderInfo: ', payOrderInfo)
