@@ -796,7 +796,7 @@ class service {
 				data: payOrderInfo,
 			});
 			console.log('用户自己的回调逻辑 - 执行完成');
-			await dao.uniPayOrders.updateAndReturn({
+			payOrderInfo = await dao.uniPayOrders.updateAndReturn({
 				whereJson: {
 					status: 1,
 					out_trade_no,
