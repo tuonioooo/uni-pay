@@ -604,7 +604,7 @@
 					// 开发者业务逻辑，从服务器获取当前用户未完成的订单列表，和本地的比较
 					for (let i = 0; i < transactions.length; i++) {
 						let requestPaymentRes = transactions[i];
-						switch (transaction.transactionState) {
+						switch (requestPaymentRes.transactionState) {
 							case appleiapSdk.IapTransactionState.purchased:
 								// 云端请求苹果服务器验证票据
 								let verifyRes = await this.verifyReceiptFromAppleiap({
