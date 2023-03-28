@@ -727,7 +727,6 @@ class service {
 		let verifyReceiptRes = await uniPayInstance.verifyReceipt({
 			receiptData: transaction_receipt
 		});
-		let transaction_id;
 		let userOrderSuccess = false;
 		let pay_date;
 		if (verifyReceiptRes.tradeState !== "SUCCESS") {
@@ -738,17 +737,21 @@ class service {
 		}
 		// 支付成功
 		pay_date = verifyReceiptRes.receipt.receipt_creation_date_ms;
-		let inApp = verifyReceiptRes.receipt.in_app[0];
-		let quantity = inApp.quantity; // 购买数量
-		let product_id = inApp.product_id; // 对应的内购产品id
-		transaction_id = inApp.transaction_id; // 本次交易id
-		if (transaction_identifier !== transaction_id) {
+		let inAppList = verifyReceiptRes.receipt.in_app;
+		let inApp = inAppList.find((item) => {
+			return item.transaction_id === transaction_identifier;
+		});
+		if (!inApp) {
 			// 校验不通过
 			return {
 				errCode: -1,
 				errMsg: "ios内购凭据校验不通过"
 			};
 		}
+		let quantity = inApp.quantity; // 购买数量
+		let product_id = inApp.product_id; // 对应的内购产品id
+		let transaction_id = inApp.transaction_id; // 本次交易id
+		
 		if ((Date.now() - 1000 * 3600 * 24) > pay_date) {
 			// 订单已超24小时，不做处理，通知前端直接关闭订单。
 			return {
