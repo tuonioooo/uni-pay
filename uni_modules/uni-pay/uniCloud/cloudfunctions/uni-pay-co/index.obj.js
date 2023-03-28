@@ -86,8 +86,8 @@ module.exports = {
 			description, // 支付描述，如：uniCloud个人版包月套餐
 			type, // 订单类型 goods：订单付款 recharge：余额充值付款 vip：vip充值付款 等等，可自定义
 			qr_code, // true 强制开启二维码支付模式
-			custom, // 自定义参数（不会发送给第三方支付服务器）
-			other, // 其他请求参数（会发送给第三方支付服务器）,
+			custom, // 自定义参数（不会发送给第三方支付服务器）（由于custom在前端调用时是不可信任的，因此此参数后续需要优化）
+			other, // 其他请求参数（会发送给第三方支付服务器）
 			clientInfo, // 兼容云对象调用云对象模式
 			cloudInfo, // 兼容云对象调用云对象模式
 		} = data;
