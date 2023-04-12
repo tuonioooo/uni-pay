@@ -499,8 +499,13 @@ class service {
 		} catch (err) {
 			console.error(err);
 			let errMsg = err.message;
-			if (errMsg && errMsg.indexOf("verify failure") > -1) {
-				throw { errCode: ERROR[53005] };
+			if (errMsg) {
+				if (errMsg.indexOf("verify failure") > -1) {
+					throw { errCode: ERROR[53005] };
+				} 
+				if (errMsg.indexOf("header too long") > -1) {
+					throw { errCode: ERROR[53005] };
+				}
 			}
 			return { errCode: -1, errMsg: errMsg, err }
 		}
@@ -534,11 +539,11 @@ class service {
 						refund_fee: payOrderInfo.total_fee,
 					});
 				}
-
 			} catch (err) {
 				console.error(err);
 			}
 		} else {
+			console.log('res.result: ', res.result);
 			throw { errCode: ERROR[53002] };
 		}
 		// 业务逻辑结束-----------------------------------------------------------
@@ -863,7 +868,16 @@ class service {
 		if (provider === "wxpay") {
 			// 微信
 			if (uniPayConifg.version === 3) {
-				uniPayInstance = uniPay.initWeixinV3(uniPayConifg);
+				try {
+					uniPayInstance = uniPay.initWeixinV3(uniPayConifg);
+				} catch(err){
+					console.error(err);
+					let errMsg = err.message;
+					if (errMsg && errMsg.indexOf("invalid base64 body") > -1) {
+						throw { errCode: ERROR[53005] };
+					}
+					throw err;
+				}
 			} else {
 				uniPayInstance = uniPay.initWeixin(uniPayConifg);
 			}
