@@ -408,7 +408,28 @@ class service {
 		} else {
 			orderQueryJson.transactionId = transaction_id;
 		}
-		let queryRes = await uniPayInstance.orderQuery(orderQueryJson);
+		let queryRes;
+		if (typeof uniPayInstance.orderQuery === "function") {
+			queryRes = await uniPayInstance.orderQuery(orderQueryJson);
+		} else {
+			// 无uniPayInstance.orderQuery函数时的兼容处理
+			if ([1,2].indexOf(payOrderInfo.status) > -1) {
+				queryRes = {
+					tradeState: "SUCCESS",
+					tradeStateDesc: "订单已支付"
+				};
+			} else if ([3].indexOf(payOrderInfo.status) > -1) {
+				queryRes = {
+					tradeState: "REFUNDED",
+					tradeStateDesc: "订单已退款"
+				};
+			} else {
+				queryRes = {
+					tradeState: "NOPAY",
+					tradeStateDesc: "订单未支付"
+				};
+			}
+		}
 		if (queryRes.tradeState === 'SUCCESS' || queryRes.tradeState === 'FINISHED') {
 			if (typeof payOrderInfo.user_order_success == "undefined" && await_notify) {
 				let whileTime = 0; // 当前循环已执行的时间（毫秒）
