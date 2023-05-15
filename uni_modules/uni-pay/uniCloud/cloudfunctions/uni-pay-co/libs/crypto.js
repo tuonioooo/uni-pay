@@ -26,7 +26,7 @@ util.aes = {};
  * aes加密
  * @param {Object} data 待加密的原文
  * @param {Object} key 密钥，如不传，自动取config
- * @param {String} mode 默认为aes192支持64位或64以上密钥 其他可选（aes-128-ecb 兼容java等其他后端语言）
+ * @param {String} mode 默认为aes192支持64位或64以上密钥 其他可选（aes-256-ecb 兼容java等其他后端语言）
  * 调用示例
 let encrypted = crypto.aes.encrypt({
 	mode: "aes192",
@@ -41,9 +41,9 @@ util.aes.encrypt = function(obj) {
 	} = obj;
 	if (!key) key = config.notifyKey;
 	if (typeof data === "object") data = JSON.stringify(data);
-	if (mode === "aes-128-ecb") {
-		// aes-128-ecb算法
-		return encryptUseAes128Ecb(data, key);
+	if (mode === "aes-256-ecb") {
+		// aes-256-ecb算法
+		return encryptUseAes256Ecb(data, key);
 	} else {
 		return encryptUseAes192(data, key);
 	}
@@ -53,7 +53,7 @@ util.aes.encrypt = function(obj) {
  * aes解密
  * @param {Object} data 待解密的原文
  * @param {Object} key 密钥，如不传，自动取config
- * @param {String} mode 默认为aes192支持64位或64以上密钥 其他可选（aes-128-ecb 兼容java等其他后端语言）
+ * @param {String} mode 默认为aes192支持64位或64以上密钥 其他可选（aes-256-ecb 兼容java等其他后端语言）
  * 调用示例
 let decrypted = crypto.aes.decrypt({
 	mode: "aes192",
@@ -72,9 +72,9 @@ util.aes.decrypt = function(obj) {
 	if (!key) key = config.notifyKey;
 	// 解密
 	let decrypted;
-	if (mode === "aes-128-ecb") {
-		// aes-128-ecb算法
-		return decryptUseAes128Ecb(data, key);
+	if (mode === "aes-256-ecb") {
+		// aes-256-ecb算法
+		return decryptUseAes256Ecb(data, key);
 	} else {
 		return decryptUseAes192(data, key);
 	}
@@ -111,15 +111,15 @@ function decryptUseAes192(data, key) {
 	return decrypted;
 }
 
-// aes-128-ecb算法 - 加密
-function encryptUseAes128Ecb(data, key) {
+// aes-256-ecb算法 - 加密
+function encryptUseAes256Ecb(data, key) {
 	let paddedData = Buffer.from(data);
 	let paddedkey = key;
-	if (paddedkey.length > 16) {
-		paddedkey = paddedkey.substring(0, 16);
+	if (paddedkey.length > 32) {
+		paddedkey = paddedkey.substring(0, 32);
 	}
 	paddedkey = Buffer.from(paddedkey);
-	const cipher = crypto.createCipheriv('aes-128-ecb', paddedkey, '');
+	const cipher = crypto.createCipheriv('aes-256-ecb', paddedkey, '');
 	cipher.setAutoPadding(false);
 	const blockSize = 16; // AES块大小为16字节
 	const paddingSize = blockSize - (paddedData.length % blockSize);
@@ -130,16 +130,16 @@ function encryptUseAes128Ecb(data, key) {
 	return encrypted;
 }
 
-// aes-128-ecb算法 - 解密
-function decryptUseAes128Ecb(data, key) {
+// aes-256-ecb算法 - 解密
+function decryptUseAes256Ecb(data, key) {
 	let paddedkey = key;
-	if (paddedkey.length > 16) {
-		paddedkey = paddedkey.substring(0, 16);
+	if (paddedkey.length > 32) {
+		paddedkey = paddedkey.substring(0, 32);
 	}
 	paddedkey = Buffer.from(paddedkey);
 	let decrypted;
 	try {
-		const decipher = crypto.createDecipheriv('aes-128-ecb', paddedkey, '');
+		const decipher = crypto.createDecipheriv('aes-256-ecb', paddedkey, '');
 		decipher.setAutoPadding(false);
 
 		let decrypted = decipher.update(data, 'base64');
