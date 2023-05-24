@@ -43,10 +43,14 @@ module.exports = {
 		for (const mwName in middleware) {
 			this.middleware[mwName] = middleware[mwName].bind(this);
 		}
-		// 尝试从token获取用户信息
-		await this.middleware.auth(false);
-		// 通用权限校验模块
-		await this.middleware.accessControl();
+		const methodName = this.getMethodName();
+		// 支付回调接口没有token，不需要获取用户信息
+		if (methodName !== "payNotify") {
+			// 尝试从token获取用户信息
+			await this.middleware.auth(false);
+			// 通用权限校验模块
+			await this.middleware.accessControl();
+		}
 		// 设置全局获取userId公共函数（可在此云对象的任意其他函数内通过 this.getUserId() 获取当前登录用户的id
 		this.getUserId = () => {
 			return this.authInfo && this.authInfo.uid ? this.authInfo.uid : undefined;
