@@ -535,6 +535,7 @@ class service {
 			res.errMsg = "ok";
 			// 修改数据库
 			try {
+				let time = Date.now();
 				// 修改订单状态
 				payOrderInfo = await dao.uniPayOrders.updateAndReturn({
 					whereJson: {
@@ -544,9 +545,10 @@ class service {
 						status: 2,
 						refund_fee: _.inc(refundFee),
 						refund_count: refund_count,
+						refund_date: time, // 更新最近一次退款时间
 						// 记录每次的退款详情
 						refund_list: _.unshift({
-							refund_date: Date.now(),
+							refund_date: time,
 							refund_fee: refundFee,
 							out_refund_no: outRefundNo,
 							refund_desc
