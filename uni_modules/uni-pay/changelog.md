@@ -1,5 +1,7 @@
-## 2.1.0（2023-05-12）
-- 【优化】与java和php服务端通信的加密解密示例
+## 2.1.0（2023-05-29）
+- 【新增】`refund_date` 字段，表示最近一次退款时间（每一次的退款时间可在refund_list内查看）
+- 【优化】与java和php服务端通信的加密解密示例 [详情](https://uniapp.dcloud.net.cn/uniCloud/uni-pay.html#service-outside)
+- 【优化】云对象的`_before`函数中，若为回调通知时，不执行uniId的token校验逻辑（因回调跟uniId插件没有关系，故不执行token校验逻辑）
 ## 2.0.7（2023-04-13）
 - 【优化】appleiap支付的订单调用getOrder接口时做兼容性处理
 ## 2.0.6（2023-04-12）
