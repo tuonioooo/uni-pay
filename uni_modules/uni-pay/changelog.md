@@ -1,3 +1,6 @@
+## 2.1.1（2023-05-31）
+- 【修复】ios内购不支持自定义异步回调函数的问题
+- 【优化】ios内购在丢失username时自动尝试从本地缓存中找回username
 ## 2.1.0（2023-05-29）
 - 【新增】`refund_date` 字段，表示最近一次退款时间（每一次的退款时间可在refund_list内查看）
 - 【优化】与java和php服务端通信的加密解密示例 [详情](https://uniapp.dcloud.net.cn/uniCloud/uni-pay.html#service-outside)
