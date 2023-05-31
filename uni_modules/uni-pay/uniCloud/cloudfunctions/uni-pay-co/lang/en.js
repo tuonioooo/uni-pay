@@ -21,6 +21,8 @@ const sentence = {
 	53003: 'Query refund error',
 	53004: 'Close order error',
 	53005: 'Cert verify error',
+	54001: 'Invalid verification',
+	54002: 'Order not paid'
 };
 
 module.exports = {

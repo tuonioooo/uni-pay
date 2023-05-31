@@ -758,10 +758,7 @@ class service {
 		let userOrderSuccess = false;
 		let pay_date;
 		if (verifyReceiptRes.tradeState !== "SUCCESS") {
-			return {
-				errCode: -1,
-				errMsg: "未支付"
-			};
+			throw { errCode: ERROR[54002] };
 		}
 		// 支付成功
 		pay_date = verifyReceiptRes.receipt.receipt_creation_date_ms;
@@ -771,10 +768,7 @@ class service {
 		});
 		if (!inApp) {
 			// 校验不通过
-			return {
-				errCode: -1,
-				errMsg: "ios内购凭据校验不通过"
-			};
+			throw { errCode: ERROR[54002] };
 		}
 		let quantity = inApp.quantity; // 购买数量
 		let product_id = inApp.product_id; // 对应的内购产品id
@@ -800,10 +794,15 @@ class service {
 		// 否则，执行用户回调
 		// 用户自己的逻辑处理 开始-----------------------------------------------------------
 		let orderPaySuccess;
-		let payOrderInfo;
+		let payOrderInfo = await dao.uniPayOrders.find({
+			out_trade_no,
+		});
+		if (!payOrderInfo) {
+			throw { errCode: ERROR[52001] };
+		}
 		try {
 			// 加载自定义异步回调函数
-			orderPaySuccess = require(`../notify/appleiap`);
+			orderPaySuccess = require(`../notify/${payOrderInfo.type}`);
 		} catch (err) {
 			console.log(err);
 		}

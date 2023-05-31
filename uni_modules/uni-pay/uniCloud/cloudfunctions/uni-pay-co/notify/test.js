@@ -15,7 +15,9 @@ module.exports = async (obj) => {
 		out_trade_no,
 		total_fee
 	} = data; // uni-pay-orders 表内的数据均可获取到
-
+	
+	console.log("type：test");
+	
 	// 此处写你自己的支付成功逻辑开始-----------------------------------------------------------
 	// 有三种方式
 	// 方式一：直接写数据库操作

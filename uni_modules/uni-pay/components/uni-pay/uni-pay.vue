@@ -556,6 +556,19 @@
 						uni.showLoading({
 							title: '正在处理支付结果...'
 						});
+						if (!requestPaymentRes.payment.username) {
+							requestPaymentRes.payment.username = this.getAppleiapUserName(requestPaymentRes);
+						}
+						if (!requestPaymentRes.payment.username) {
+							// 如果运行到了这里，代表这单丢失了username，只能做丢单处理，否则用户会一直卡在丢单检测
+							// 完结订单
+							await appleiap.finishTransaction(requestPaymentRes);
+							uni.hideLoading();
+							console.log(`您可能已支付成功，但很抱歉丢单了，请联系客服处理。`, requestPaymentRes);
+							return false;
+						}
+						// 将凭据和username缓存起来
+						this.addAppleiapOrder(requestPaymentRes);
 						// 云端请求苹果服务器验证票据
 						let verifyRes = await this.verifyReceiptFromAppleiap({
 							out_trade_no: requestPaymentRes.payment.username,
@@ -565,6 +578,7 @@
 						if (verifyRes.errCode === 0) {
 							// 完结订单
 							await appleiap.finishTransaction(requestPaymentRes);
+							this.removeAppleiapOrder(requestPaymentRes);
 							uni.hideLoading();
 							this.paySuccess(verifyRes);
 						}
@@ -607,14 +621,28 @@
 						switch (requestPaymentRes.transactionState) {
 							case appleiapSdk.IapTransactionState.purchased:
 								// 云端请求苹果服务器验证票据
+								if (!requestPaymentRes.payment.username) {
+									requestPaymentRes.payment.username = this.getAppleiapUserName(requestPaymentRes);
+								}
+								if (!requestPaymentRes.payment.username) {
+									// 如果运行到了这里，代表这单丢失了username，只能做丢单处理，否则用户会一直卡在丢单检测
+									// 完结订单
+									await appleiap.finishTransaction(requestPaymentRes);
+									console.log(`您可能已支付成功，但很抱歉丢单了，请联系客服处理。`, requestPaymentRes);
+									continue;
+								}
+								console.log('requestPaymentRes: ', requestPaymentRes);
 								let verifyRes = await this.verifyReceiptFromAppleiap({
 									out_trade_no: requestPaymentRes.payment.username,
 									transaction_receipt: requestPaymentRes.transactionReceipt,
 									transaction_identifier: requestPaymentRes.transactionIdentifier
 								});
+								console.log('verifyRes: ', verifyRes);
 								if (verifyRes.errCode === 0) {
 									// 完结订单
+									console.log("完结订单："+requestPaymentRes.payment.username);
 									await appleiap.finishTransaction(requestPaymentRes);
+									this.removeAppleiapOrder(requestPaymentRes);
 								}
 								break;
 							case appleiapSdk.IapTransactionState.failed:
@@ -630,7 +658,36 @@
 				} finally {
 					uni.hideLoading();
 				}
-			}
+			},
+			// 保存ios内购订单至本地缓存（丢单时可找回username）
+			addAppleiapOrder(requestPaymentRes){
+				let key = "uni-pay-appleiap-order";
+				let list = uni.getStorageSync(key) || [];
+				list.push(requestPaymentRes);
+				uni.setStorageSync(key, list);
+			},
+			// 从本地缓存中根据订单信息获取username
+			getAppleiapUserName(requestPaymentRes){
+				let key = "uni-pay-appleiap-order";
+				let list = uni.getStorageSync(key) || [];
+				let info = list.find((item) => {
+					return item.transactionIdentifier === requestPaymentRes.transactionIdentifier && item.transactionDate === requestPaymentRes.transactionDate;
+				});
+				let username = info && info.payment && info.payment.username;
+				return username;
+			},
+			// 从本地缓存中删除ios内购订单
+			removeAppleiapOrder(requestPaymentRes){
+				let key = "uni-pay-appleiap-order";
+				let list = uni.getStorageSync(key) || [];
+				let index = list.findIndex((item) => {
+					return item.transactionIdentifier === requestPaymentRes.transactionIdentifier && item.transactionDate === requestPaymentRes.transactionDate;
+				});
+				if (index > -1) {
+					list.splice(index, 1);
+				}
+				uni.setStorageSync(key, list);
+			},
 		},
 		watch: {
 

@@ -79,7 +79,7 @@
 				this.out_trade_no = this.order_no;
 				// 发起支付
 				this.$refs.uniPay.createOrder({
-					provider: "appleiap", // 支付供应商（这里固定未appleiap，代表ios内购支付）
+					provider: "appleiap", // 支付供应商（这里固定为appleiap，代表ios内购支付）
 					order_no: this.order_no, // 业务系统订单号（即你自己业务系统的订单表的订单号）
 					out_trade_no: this.out_trade_no, // 插件支付单号
 					type: "appleiap", // 支付回调类型（可自定义，建议填写appleiap）
