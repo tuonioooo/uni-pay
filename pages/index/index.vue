@@ -445,6 +445,9 @@
 	input {
 		border: 1px solid #f3f3f3;
 		padding: 10rpx;
+		width: 100%;
+		box-sizing: border-box;
+		height: 80rpx;
 	}
 
 	button {

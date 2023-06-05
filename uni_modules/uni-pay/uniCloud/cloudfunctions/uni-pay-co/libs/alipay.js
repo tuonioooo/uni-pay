@@ -31,13 +31,14 @@ var alipay = {
 		// 格式化url和请求参数
 		const { url, execParams } = this._formatUrl(signData);
 		let res = await uniCloud.httpclient.request(url, {
+			
 			method: 'POST',
 			data: execParams,
 			dataType: 'text',
 		});
 		const result = JSON.parse(res.data)
 		let response = result.alipay_system_oauth_token_response;
-		if (res.status === 200 && response.user_id) {
+		if (res.status === 200 && response && response.user_id) {
 			return {
 				errCode: 0,
 				errMsg: 'ok',
