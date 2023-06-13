@@ -32,7 +32,7 @@
 				productList: [
 					{
 						"description": "为DCloud提供的免费软件进行赞助",
-						"price": 1,
+						"price": 8,
 						"productid": "io_dcloud_hellouniapp_pay_like1",
 						"title": "赞赏"
 					},
