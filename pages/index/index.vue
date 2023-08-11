@@ -88,7 +88,7 @@
 		<button v-if="h5Env === 'h5-weixin'" @click="getWeiXinJsCode('snsapi_base')">公众号获取openid示例</button>
 		<!-- #endif -->
 		<!-- 统一支付组件 -->
-		<uni-pay ref="uniPay" :adpid="adpid" height="70vh" return-url="/pages/order-detail/order-detail" logo="/static/logo.png" @success="onSuccess" @create="onCreate"></uni-pay>
+		<uni-pay ref="uniPay" :adpid="adpid" height="70vh" return-url="/pages/order-detail/order-detail" logo="/static/logo.png" @success="onSuccess" @create="onCreate" @fail="onFail"></uni-pay>
 	</view>
 </template>
 
@@ -334,6 +334,10 @@
 					// 代表用户已付款，但你自己写的回调执行失败（通常是因为你的回调代码有问题）
 	
 				}
+			},
+			onFail(err){
+				console.log('err: ', err)
+				
 			},
 			iosiap(){
 				uni.navigateTo({

@@ -281,22 +281,28 @@
 				// #ifdef H5
 				if (options.openid && options.provider === "wxpay") createOrderData.openid = options.openid;
 				// #endif
-				let res = await uniPayCo.createOrder(createOrderData);
-				if (!res.errCode) {
-					this.$emit("create", res);
-					if (res.qr_code && !options.cancel_popup) {
-						this.res = res;
-						// 展示组件内置的二维码弹窗
-						if (this.modeCom === "pc") {
-							this.openPopup("payPopup");
-							this._pcChooseProvider(options.provider);
+				try {
+					let res = await uniPayCo.createOrder(createOrderData);
+					if (!res.errCode) {
+						this.$emit("create", res);
+						if (res.qr_code && !options.cancel_popup) {
+							this.res = res;
+							// 展示组件内置的二维码弹窗
+							if (this.modeCom === "pc") {
+								this.openPopup("payPopup");
+								this._pcChooseProvider(options.provider);
+							} else {
+								this.openPopup("qrcodePopup");
+							}
 						} else {
-							this.openPopup("qrcodePopup");
+							// 调起支付
+							this.orderPayment(res);
 						}
 					} else {
-						// 调起支付
-						this.orderPayment(res);
+						this.$emit("fail", res);
 					}
+				} catch(err){
+					this.$emit("fail", err);
 				}
 			},
 			// 调起支付
