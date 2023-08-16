@@ -761,7 +761,7 @@ class service {
 			throw { errCode: ERROR[54002] };
 		}
 		// 支付成功
-		pay_date = verifyReceiptRes.receipt.receipt_creation_date_ms;
+		pay_date = Number(verifyReceiptRes.receipt.receipt_creation_date_ms);
 		let inAppList = verifyReceiptRes.receipt.in_app;
 		let inApp = inAppList.find((item) => {
 			return item.transaction_id === transaction_identifier;
