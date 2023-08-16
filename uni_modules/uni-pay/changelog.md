@@ -1,3 +1,7 @@
+## 2.1.3（2023-08-16）
+- 【修复】ios内购`verifyReceiptFromAppleiap`接口pay_date变量值不是数字类型的bug
+- 【优化】`createOrder`新增`fail`事件的触发
+- 【优化】示例中 `ref="uniPay"` 改成 `ref="pay"` 以兼容vue3（vue3的ref值不可以是组件名）
 ## 2.1.2（2023-06-05）
 - 【优化】支付宝小程序支付的细节处理
 ## 2.1.1（2023-05-31）
