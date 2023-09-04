@@ -1,3 +1,5 @@
+## 2.1.4（2023-09-04）
+- 【修复】支付宝小程序支付一进入页面获取openid时报签名错误的问题
 ## 2.1.3（2023-08-16）
 - 【修复】ios内购`verifyReceiptFromAppleiap`接口pay_date变量值不是数字类型的bug
 - 【优化】`createOrder`新增`fail`事件的触发
