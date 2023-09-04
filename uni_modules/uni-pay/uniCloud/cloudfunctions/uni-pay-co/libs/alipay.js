@@ -3,6 +3,8 @@
  */
 const common = require('./common');
 const crypto = require('crypto');
+const certutil = require('./certutil');
+const fs = require("fs");
 
 const ALIPAY_ALGORITHM_MAPPING = {
 	RSA: 'RSA-SHA1',
@@ -31,7 +33,6 @@ var alipay = {
 		// 格式化url和请求参数
 		const { url, execParams } = this._formatUrl(signData);
 		let res = await uniCloud.httpclient.request(url, {
-			
 			method: 'POST',
 			data: execParams,
 			dataType: 'text',
@@ -67,12 +68,46 @@ var alipay = {
 			version: config.version || "1.0",
 			sign_type: config.signType || "RSA2",
 		}, params);
-		if (config.appCertSn && config.alipayRootCertSn) {
+		let {
+			alipayPublicCertContent,
+			alipayRootCertContent,
+			appCertContent,
+			alipayPublicCertPath,
+			alipayRootCertPath,
+			appCertPath,
+			appCertSn,
+			alipayRootCertSn
+		} = config;
+		
+		if (!alipayPublicCertContent && alipayPublicCertPath) {
+			alipayPublicCertContent = fs.readFileSync(alipayPublicCertPath);
+		}
+		if (!alipayRootCertContent && alipayRootCertPath) {
+			alipayRootCertContent = fs.readFileSync(alipayRootCertPath);
+		}
+		if (!appCertContent && appCertPath) {
+			appCertContent = fs.readFileSync(appCertPath);
+		}
+		if (!appCertSn && appCertContent) {
+			appCertSn = certutil.alipay.getSN(appCertContent, false);
+		}
+		if (!alipayRootCertSn && alipayRootCertContent) {
+			alipayRootCertSn = certutil.alipay.getSN(alipayRootCertContent, true);
+		}
+		if (!appCertSn && appCertContent) {
+			appCertSn = certutil.alipay.getSN(appCertContent, false);
+		}
+		if (!alipayRootCertSn && alipayRootCertContent) {
+			alipayRootCertSn = certutil.alipay.getSN(alipayRootCertContent, true);
+		}
+		
+		if (appCertSn && alipayRootCertSn) {
 			signParams = Object.assign({
-				app_cert_sn: config.appCertSn,
-				alipay_root_cert_sn: config.alipayRootCertSn,
+				app_cert_sn: appCertSn,
+				alipay_root_cert_sn: alipayRootCertSn,
 			}, signParams);
 		}
+		
 		const bizContent = params.biz_content;
 		if (bizContent) {
 			signParams.biz_content = JSON.stringify(bizContent);
