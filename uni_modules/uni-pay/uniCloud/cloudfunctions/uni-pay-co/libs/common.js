@@ -289,5 +289,29 @@ common.camel2snakeJson = function(obj) {
 	return parseObjectKeys(obj, 'camel2snake');
 };
 
+// 2个对象合并
+function mergeObjects(obj1, obj2) {
+	// 创建一个新的对象来存储合并后的结果
+	const result = {};
+	// 复制obj1的所有属性到result
+	for (let key in obj1) {
+		if (typeof obj1[key] === 'object' && obj1[key] !== null) {
+			result[key] = mergeObjects({}, obj1[key]); // 递归合并
+		} else {
+			result[key] = obj1[key];
+		}
+	}
+	// 合并obj2的属性到result
+	for (let key in obj2) {
+		if (typeof obj2[key] === 'object' && obj2[key] !== null) {
+			result[key] = mergeObjects(result[key] || {}, obj2[key]); // 递归合并
+		} else {
+			result[key] = obj2[key];
+		}
+	}
+	return result;
+}
 
+common.mergeObjects = mergeObjects;
+	
 module.exports = common;

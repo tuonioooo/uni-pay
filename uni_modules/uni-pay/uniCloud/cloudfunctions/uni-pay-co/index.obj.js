@@ -94,6 +94,7 @@ module.exports = {
 			other, // 其他请求参数（会发送给第三方支付服务器）
 			clientInfo, // 兼容云对象调用云对象模式
 			cloudInfo, // 兼容云对象调用云对象模式
+			config_directory,
 		} = data;
 
 		if (!clientInfo) clientInfo = this.getClientInfo();
@@ -116,6 +117,7 @@ module.exports = {
 			other,
 			clientInfo,
 			cloudInfo,
+			config_directory,
 		});
 
 		return res;
@@ -212,6 +214,7 @@ module.exports = {
 			provider,
 			code,
 			clientInfo, // 兼容云对象调用云对象模式
+			config_directory,
 		} = data;
 
 		if (!clientInfo) clientInfo = this.getClientInfo();
@@ -219,7 +222,8 @@ module.exports = {
 		res = await service.pay.getOpenid({
 			provider,
 			code,
-			clientInfo
+			clientInfo,
+			config_directory,
 		});
 
 		return res;
@@ -238,10 +242,11 @@ module.exports = {
 	async getProviderAppId(data) {
 		let {
 			provider,
-			provider_pay_type
+			provider_pay_type,
+			config_directory,
 		} = data;
 		// 注意，前往不要直接把 conifg 内的所有内容返回给前端
-		let conifg = service.pay.getConfig();
+		let conifg = service.pay.getConfig(data);
 		try {
 			return {
 				errorCode: 0,
