@@ -94,6 +94,7 @@ module.exports = {
 			other, // 其他请求参数（会发送给第三方支付服务器）
 			clientInfo, // 兼容云对象调用云对象模式
 			cloudInfo, // 兼容云对象调用云对象模式
+			wxpay_virtual, // 仅用于微信虚拟支付
 		} = data;
 
 		if (!clientInfo) clientInfo = this.getClientInfo();
@@ -116,6 +117,7 @@ module.exports = {
 			other,
 			clientInfo,
 			cloudInfo,
+			wxpay_virtual,
 		});
 
 		return res;
@@ -271,6 +273,18 @@ module.exports = {
 		});
 	},
 	
+	/**
+	 * 接收微信小程序虚拟支付异步通知
+	 */
+	async wxpayVirtualNotify(data) {
+		const httpInfo = this.getHttpInfo();
+		const clientInfo = this.getClientInfo();
+		const cloudInfo = this.getCloudInfo();
+		return service.pay.wxpayVirtualNotify({
+			httpInfo,
+			clientInfo,
+			cloudInfo
+		});
+	},
 	
-
 }
