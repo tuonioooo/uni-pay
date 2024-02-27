@@ -117,5 +117,21 @@ module.exports = {
 			"timeout": 10000, // 请求超时时间，单位：毫秒
 			"sandbox": true, // 是否是沙箱环境
 		},
+	},
+	// 微信虚拟支付
+	"wxpay-virtual": {
+		// 微信 - 小程序支付
+		"mp": {
+			"appId": "", // 小程序的appid
+			"secret": "",
+			"mchId": "", // 商户id
+			"offerId": "", // 支付应用ID
+			"appKey": "", // 现网AppKey（正式环境）
+			"sandboxAppKey": "", // 沙箱AppKey
+			"rate": 100, // 代币兑换比例，比如1元兑换100代币，那么这里就是100（需要开通虚拟支付的时候也设置成 1 人民币 = 100 代币）
+			"token": "", // 微信小程序通信的token，在开发 - 开发管理 - 消息推送 - Token(令牌)
+			"encodingAESKey": "", // 必须43位，微信小程序消息加密密钥，在开发 - 开发管理 - 消息推送 - EncodingAESKey(消息加解密密钥)
+			"sandbox": false, // 是否是沙箱环境（注意：沙箱环境异步回调可能有延迟，建议直接正式环境测试）
+		}
 	}
 }
