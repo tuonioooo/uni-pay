@@ -266,7 +266,7 @@
 				}
 				// #ifdef H5
 				// 判断如果是pc访问，则强制扫码模式
-				if (jsSdk.checkPlatform() === "pc") {
+				if (this.modeCom === "pc") {
 					options.qr_code = true;
 				}
 				// #endif
