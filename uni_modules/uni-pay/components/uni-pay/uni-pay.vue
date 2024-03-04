@@ -251,7 +251,7 @@
 					this.createOrder({ provider: this.currentProviders[0] });
 				} else {
 					if (this.modeCom === "pc") {
-						await this._pcChooseProvider(this.currentProviders[0]);
+						this._pcChooseProvider(this.currentProviders[0]);
 					}
 					this.openPopup("payPopup");
 				}
