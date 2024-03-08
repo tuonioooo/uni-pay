@@ -1027,28 +1027,56 @@ class service {
 		} else if (provider === "wxpay-virtual") {
 			// 微信虚拟支付
 			// 还需要额外传accessToken
-			let cacheKey = {
-				appId: uniPayConifg.appId,
-				platform: "weixin-mp"
-			}
-			let cacheInfo = await dao.opendbOpenData.getAccessToken(cacheKey);
-			if (cacheInfo) {
-				// 缓存有值
-				uniPayConifg.accessToken = cacheInfo.access_token;
-			} else {
-				// 缓存无值
-				let getAccessTokenRes = await libs.wxpay.getAccessToken(uniPayConifg);
-				uniPayConifg.accessToken = getAccessTokenRes.accessToken;
-				// 缓存accessToken
-				await dao.opendbOpenData.setAccessToken(cacheKey, {
-					access_token: getAccessTokenRes.accessToken,
-				}, getAccessTokenRes.expiresIn);
-			}
+			uniPayConifg.accessToken = this.getAccessToken(data);
 			uniPayInstance = uniPay.initWeixinVirtualPayment(uniPayConifg);
 		} else {
 			throw new Error(`${provider} : 不支持的支付方式`);
 		}
 		return uniPayInstance;
+	}
+	
+	/**
+	 * 获取accessToken
+	 * let uniPayInstance = await service.pay.getAccessToken({ provider, provider_pay_type });
+	 */
+	async getAccessToken(data = {}) {
+		let uniPayConifg = await this.getUniPayConfig(data);
+		let cacheKey = {
+			appId: uniPayConifg.appId,
+			platform: "weixin-mp"
+		}
+		let cacheInfo = await dao.opendbOpenData.getAccessToken(cacheKey);
+		if (cacheInfo) {
+			// 缓存有值
+			return cacheInfo.access_token;
+		} else {
+			// 缓存无值
+			let getAccessTokenRes = await libs.wxpay.getAccessToken(uniPayConifg);
+			let accessToken = getAccessTokenRes.accessToken;
+			// 缓存accessToken
+			await dao.opendbOpenData.setAccessToken(cacheKey, {
+				access_token: getAccessTokenRes.accessToken,
+			}, getAccessTokenRes.expiresIn);
+			return accessToken;
+		}
+	}
+	
+	/**
+	 * 获取sessionKey
+	 * let uniPayInstance = await service.pay.getSessionKey({ provider, provider_pay_type });
+	 */
+	async getSessionKey(data = {}) {
+		let {
+			openid,
+		} = data;
+		// 获取用户的sessionKey
+		let uniPayConifg = await this.getUniPayConfig(data);
+		let { session_key } = await dao.opendbOpenData.getSessionKey({
+			appId: uniPayConifg.appId,
+			platform: "weixin-mp",
+			openid
+		});
+		return session_key;
 	}
 
 }

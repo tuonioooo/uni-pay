@@ -2,12 +2,16 @@
 // 	openid: "oIn_o5cf25LZCFFuuDqTVnvE9NTE"
 // });
 
+// currencyPay({
+// 	openid: "oIn_o5cf25LZCFFuuDqTVnvE9NTE"
+// })
+
 // cancelCurrencyPay({
 // 	openid: "oIn_o5cf25LZCFFuuDqTVnvE9NTE",
 // 	userIp: "127.0.0.1",
 // 	amount: 1,
-// 	outTradeNo: "test-1708952348971",
-// 	outRefundNo: "test-1708952348971-1",
+// 	outTradeNo: "test-1709903260100",
+// 	outRefundNo: "test-1709903260100-1",
 // 	deviceType: 1
 // })
 

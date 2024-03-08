@@ -279,11 +279,13 @@
 					errMsg = "微信基础库 2.19.2 开始才支付微信虚拟支付";
 				}
 				console.error(errMsg);
-				uni.showModal({
-					title: "提示",
-					content: errMsg,
-					showCancel: false
-				});
+				if (err.code !== "FUNCTION_EXCUTE_ERROR") {
+					uni.showModal({
+						title: "提示",
+						content: errMsg,
+						showCancel: false
+					});
+				}
 			},
 			onCancel(err) {
 				console.log('用户取消了支付: ', err)

@@ -26,7 +26,6 @@ module.exports = {
 			openid, // 用户openid
 			userIp, // 用户IP
 		});
-
 		return res;
 	},
 	/**
@@ -42,10 +41,8 @@ module.exports = {
 		let payitem = JSON.stringify([{ "productid": "test001", "unit_price": 1, "quantity": 1 }]);
 		let remark = "备注";
 		let amount = 1; // 扣减的代币数量
-
 		// 获取用户的sessionKey
 		const session_key = await wxpayVirtualUtil.getSessionKey(openid);
-
 		let uniPayInstance = await wxpayVirtualUtil.getUniPayInstance();
 		let res = await uniPayInstance.currencyPay({
 			openid, // 用户openid
@@ -61,7 +58,8 @@ module.exports = {
 
 		return res;
 	},
-	// 打开下方注释可体验 撤回的扣减用户代币、赠送用户代币
+	// // 打开下方注释可体验 撤回的扣减用户代币、赠送用户代币
+
 	// /**
 	//  * 撤回的扣减用户代币
 	//  * @param {string} openid - 用户openid
