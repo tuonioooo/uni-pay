@@ -13,6 +13,13 @@
 				"navigationBarTitleText": "ad",
 				"backgroundColor": "#F8F8F8"
 			}
+		},
+		{
+			"path": "uni_modules/uni-pay/pages/pay-desk/pay-desk",
+			"style": {
+				"navigationBarTitleText": "收银台",
+				"backgroundColor": "#F8F8F8"
+			}
 		}
 	]
 }
