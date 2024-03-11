@@ -1096,7 +1096,9 @@ class service {
 		// 调用微信小程序虚拟支付云端API
 
 		if (["currencyPay"].indexOf(method) > -1) {
-			data.sessionKey = await this.getSessionKey({ ...data, provider, provider_pay_type });
+			if (!data.sessionKey) {
+				data.sessionKey = await this.getSessionKey({ ...data, provider, provider_pay_type });
+			}
 		}
 
 		let res = await uniPayInstance[method](data);
