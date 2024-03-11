@@ -256,7 +256,7 @@ module.exports = {
 			};
 		}
 	},
-	
+
 	/**
 	 * 验证iosIap苹果内购支付凭据
 	 */
@@ -272,7 +272,7 @@ module.exports = {
 			transaction_identifier
 		});
 	},
-	
+
 	/**
 	 * 接收微信小程序虚拟支付异步通知
 	 */
@@ -286,36 +286,16 @@ module.exports = {
 			cloudInfo
 		});
 	},
-	
 	/**
-	 * 获取accessToken（微信虚拟支付需要）
+	 * 请求微信小程序虚拟支付API
 	 */
-	async getAccessToken(data) {
-		// 只能通过云端调云端的方式获取accessToken
+	async requestWxpayVirtualApi(data) {
 		const clientInfo = this.getClientInfo();
 		if (clientInfo.source !== "function") {
-			throw new Error("只能通过云端调云端的方式获取accessToken");
+			throw new Error("requestWxpayVirtualApi只能通过云端调云端的方式调用");
 		}
-		let accessToken = await service.pay.getAccessToken(data);
-		return {
-			errCode: 0,
-			accessToken
-		};
+		let res = await service.pay.requestWxpayVirtualApi(data);
+		return res;
 	},
-	/**
-	 * 获取sessionKey（微信虚拟支付需要）
-	 */
-	async getSessionKey(data) {
-		// 只能通过云端调云端的方式获取sessionKey
-		const clientInfo = this.getClientInfo();
-		if (clientInfo.source !== "function") {
-			throw new Error("只能通过云端调云端的方式获取sessionKey");
-		}
-		let sessionKey = await service.pay.getSessionKey(data);
-		return {
-			errCode: 0,
-			sessionKey
-		};
-	},
-	
+
 }
