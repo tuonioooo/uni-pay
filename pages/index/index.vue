@@ -75,7 +75,11 @@
 		</uni-popup>
 		
 		<!-- #ifdef APP -->
-		<button v-if="isIosAppCom" @click="iosiap">测试苹果内购</button>
+		<button v-if="isIosAppCom" @click="pageTo('/pages/iosiap/iosiap')">苹果内购示例</button>
+		<!-- #endif -->
+		
+		<!-- #ifdef MP-WEIXIN -->
+		<button @click="pageTo('/pages/weixin-virtual-payment/weixin-virtual-payment')">微信小程序虚拟支付示例</button>
 		<!-- #endif -->
 		
 		<!--
@@ -339,9 +343,9 @@
 				console.log('err: ', err)
 				
 			},
-			iosiap(){
+			pageTo(url){
 				uni.navigateTo({
-					url:"/pages/iosiap/iosiap"
+					url
 				});
 			},
 			providerFormat(provider){

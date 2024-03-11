@@ -2,6 +2,37 @@
  * 微信支付相关函数
  */
 var wxpay = {
+	async getAccessToken(data) {
+		let {
+			appId,
+			secret,
+			force_refresh,
+		} = data;
+		let res = await uniCloud.httpclient.request("https://api.weixin.qq.com/cgi-bin/stable_token", {
+			method: 'POST',
+			data: {
+				appid: appId,
+				secret: secret,
+				grant_type: "client_credential",
+				force_refresh
+			},
+			contentType: 'json', 
+			dataType: 'json' ,
+		});
+		let result = res.data || {};
+		if (!result.access_token) {
+			return {
+				errCode: -1,
+				errMsg: result.errmsg
+			}
+		}
+		return {
+			errCode: 0,
+			errMsg: 'ok',
+			accessToken: result.access_token,
+			expiresIn: result.expires_in
+		}
+	},
 	async getOpenid(data) {
 		let {
 			provider_pay_type
@@ -37,6 +68,7 @@ var wxpay = {
 				errMsg: 'ok',
 				openid: res.data.openid,
 				unionid: res.data.unionid,
+				session_key: res.data.session_key, // 此参数不可以暴露给前端
 			}
 		} else {
 			return {

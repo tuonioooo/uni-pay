@@ -178,6 +178,12 @@ common.returnNotifySUCCESS = function(data) {
 			},
 			body: "success"
 		}
+	} else if (provider === "wxpay-virtual") {
+		// 微信虚拟支付返回对象形式 { ErrCode: 0, ErrMsg: "success" }
+		return {
+			"ErrCode": 0,
+			"ErrMsg": "success"
+		}
 	}
 	return "success";
 };
@@ -203,6 +209,10 @@ common.getNotifyData = function(data) {
 	} else if (provider === "alipay") {
 		// 支付宝支付
 		json = common.urlStringToJson(body);
+	} else if (provider === "wxpay-virtual") {
+		// 微信小程序虚拟支付
+		json = typeof body === "string" ? JSON.parse(body) : body;
+		json.out_trade_no = json.OutTradeNo;
 	}
 	return json;
 };

@@ -94,6 +94,7 @@ module.exports = {
 			other, // 其他请求参数（会发送给第三方支付服务器）
 			clientInfo, // 兼容云对象调用云对象模式
 			cloudInfo, // 兼容云对象调用云对象模式
+			wxpay_virtual, // 仅用于微信虚拟支付
 		} = data;
 
 		if (!clientInfo) clientInfo = this.getClientInfo();
@@ -116,6 +117,7 @@ module.exports = {
 			other,
 			clientInfo,
 			cloudInfo,
+			wxpay_virtual,
 		});
 
 		return res;
@@ -254,7 +256,7 @@ module.exports = {
 			};
 		}
 	},
-	
+
 	/**
 	 * 验证iosIap苹果内购支付凭据
 	 */
@@ -270,7 +272,30 @@ module.exports = {
 			transaction_identifier
 		});
 	},
-	
-	
+
+	/**
+	 * 接收微信小程序虚拟支付异步通知
+	 */
+	async wxpayVirtualNotify(data) {
+		const httpInfo = this.getHttpInfo();
+		const clientInfo = this.getClientInfo();
+		const cloudInfo = this.getCloudInfo();
+		return service.pay.wxpayVirtualNotify({
+			httpInfo,
+			clientInfo,
+			cloudInfo
+		});
+	},
+	/**
+	 * 请求微信小程序虚拟支付API
+	 */
+	async requestWxpayVirtualApi(data) {
+		const clientInfo = this.getClientInfo();
+		if (clientInfo.source !== "function") {
+			throw new Error("requestWxpayVirtualApi只能通过云端调云端的方式调用");
+		}
+		let res = await service.pay.requestWxpayVirtualApi(data);
+		return res;
+	},
 
 }
