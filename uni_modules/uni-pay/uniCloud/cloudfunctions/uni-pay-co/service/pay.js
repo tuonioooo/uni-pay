@@ -874,7 +874,19 @@ class service {
 		let userOrderSuccess = false;
 		let pay_date;
 		if (verifyReceiptRes.tradeState !== "SUCCESS") {
-			throw { errCode: ERROR[54002] };
+			// 尝试使用相反的环境再次验证
+			let uniPayConifg = await this.getUniPayConfig({ provider: "appleiap", provider_pay_type: "app" });
+			uniPayInstance = uniPay.initAppleIapPayment({
+				...uniPayConifg,
+				sandbox: !uniPayConifg.sandbox,
+			});
+			verifyReceiptRes = await uniPayInstance.verifyReceipt({
+				receiptData: transaction_receipt
+			});
+			if (verifyReceiptRes.tradeState !== "SUCCESS") {
+				// 如果还是不成功，则校验不通过
+				throw { errCode: ERROR[54002] };
+			} 
 		}
 		// 支付成功
 		pay_date = Number(verifyReceiptRes.receipt.receipt_creation_date_ms);
