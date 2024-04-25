@@ -17,6 +17,12 @@
 			"style": {
 				"navigationBarTitleText": "ios内购示例"
 			}
+		},
+		{
+			"path": "pages/weixin-virtual-payment/weixin-virtual-payment",
+			"style": {
+				"navigationBarTitleText": "微信小程序虚拟支付示例"
+			}
 		}
 	],
 	"subPackages": [

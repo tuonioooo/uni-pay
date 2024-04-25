@@ -14,6 +14,8 @@ const sentence = {
 	51008: 'Invalid clientInfo',
 	51009: 'Invalid cloudInfo',
 	51010: 'Invalid out_trade_no or transaction_id',
+	51011: 'Invalid wxpay_virtual',
+	51012: 'Invalid buy_quantity',
 	52001: 'NotExist payOrder',
 	52002: 'NotExist notifyUrl',
 	53001: 'Create payment error',

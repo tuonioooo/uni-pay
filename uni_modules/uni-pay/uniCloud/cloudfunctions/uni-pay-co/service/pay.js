@@ -43,6 +43,7 @@ class service {
 		}
 		return realityConfig;
 	}
+
 	/**
 	 * 支付成功 - 异步通知
 	 */
@@ -50,7 +51,8 @@ class service {
 		let {
 			httpInfo,
 			clientInfo,
-			cloudInfo
+			cloudInfo,
+			isWxpayVirtual
 		} = data;
 		console.log('httpInfo: ', httpInfo);
 		let path = httpInfo.path;
@@ -63,13 +65,31 @@ class service {
 		let config_directory = notifyPathSplit[1]; // 获取使用的配置目录
 		
 		let original_data = libs.common.getNotifyData({ httpInfo, provider }); // 获取原始回调数据
+		if (isWxpayVirtual) {
+			// 微信虚拟支付固定参数
+			provider = "wxpay-virtual";
+			provider_pay_type = "mp";
+		}
 		// 初始化uniPayInstance
 		let uniPayInstance = await this.initUniPayInstance({ provider, provider_pay_type, config_directory });
 		let notifyType = await uniPayInstance.checkNotifyType(httpInfo);
+		console.log('notifyType: ', notifyType)
+		if (notifyType === "token") {
+			let verifyResult = await uniPayInstance.verifyTokenNotify(httpInfo);
+			console.log('verifyResult: ', verifyResult)
+			if (!verifyResult) {
+				console.log('---------!签名验证未通过!---------');
+				return;
+			}
+			// 校验token的测试接口，直接返回echostr
+			return verifyResult.echostr;
+		}
 		if (notifyType !== "payment") {
-			// 由于支付宝部分退款会触发支付成功的回调，但同时签名验证是算未通过的，为了避免支付宝重复推送，这里可以直接返回成功告知支付宝服务器，不用再推送过来了。
+			// 非支付通知直接返回成功
+			console.log(`---------!非支付通知!---------`);
 			return libs.common.returnNotifySUCCESS({ provider, provider_pay_type });
 		}
+		// 支付通知，验证签名
 		let verifyResult = await uniPayInstance.verifyPaymentNotify(httpInfo);
 		if (!verifyResult) {
 			console.log('---------!签名验证未通过!---------');
@@ -79,6 +99,7 @@ class service {
 		}
 		console.log('---------!签名验证通过!---------');
 		verifyResult = JSON.parse(JSON.stringify(verifyResult)); // 这一句代码有用，请勿删除。
+		console.log('verifyResult: ', verifyResult)
 		let {
 			outTradeNo,
 			totalFee,
@@ -86,10 +107,8 @@ class service {
 			resultCode, // 微信支付v2和支付宝支付判断成功的字段
 			openid,
 			appId,
-			tradeState, // 微信支付v3判断支付成功的字段
+			tradeState, // 微信支付v3和微信虚拟支付判断支付成功的字段
 		} = verifyResult;
-		//console.log('verifyResult: ', verifyResult)
-
 		if (resultCode == "SUCCESS" || tradeState === "SUCCESS") {
 			let time = Date.now();
 			let payOrderInfo = await dao.uniPayOrders.updateAndReturn({
@@ -157,6 +176,16 @@ class service {
 	}
 
 	/**
+	 * 微信虚拟支付异步通知
+	 */
+	async wxpayVirtualNotify(data = {}) {
+		return this.paymentNotify({
+			...data,
+			isWxpayVirtual: true
+		});
+	}
+
+	/**
 	 * 统一支付 - 创建支付订单
 	 */
 	async createOrder(data = {}) {
@@ -176,6 +205,7 @@ class service {
 
 			custom, // 自定义参数（不会发送给第三方支付服务器）
 			other, // 其他请求参数（会发送给第三方支付服务器）
+			wxpay_virtual, // 仅用于微信虚拟支付
 		} = data;
 		let subject = description;
 		let body = description;
@@ -186,8 +216,17 @@ class service {
 		if (!type || typeof type !== "string") {
 			throw { errCode: ERROR[51004] };
 		}
-		if (typeof total_fee !== "number" || total_fee <= 0 || total_fee % 1 !== 0) {
-			throw { errCode: ERROR[51005] };
+		if (provider === "wxpay-virtual") {
+			if (typeof wxpay_virtual !== "object") {
+				throw { errCode: ERROR[51011] };
+			}
+			if (typeof wxpay_virtual.buy_quantity !== "number" || wxpay_virtual.buy_quantity <= 0) {
+				throw { errCode: ERROR[51012] };
+			}
+		} else {
+			if (typeof total_fee !== "number" || total_fee <= 0 || total_fee % 1 !== 0) {
+				throw { errCode: ERROR[51005] };
+			}
 		}
 		if (!description || typeof description !== "string") {
 			throw { errCode: ERROR[51006] };
@@ -283,6 +322,7 @@ class service {
 				}
 			}
 		}
+		let expand_data;
 		try {
 			// 如果是苹果内购，不需要执行uniPayInstance.getOrderInfo等操作
 			if (provider !== "appleiap") {
@@ -294,6 +334,37 @@ class service {
 					getOrderInfoParam = Object.assign(getOrderInfoParam, other);
 				}
 				getOrderInfoParam = JSON.parse(JSON.stringify(getOrderInfoParam)); // 此为去除undefined的参数
+				if (provider === "wxpay-virtual") {
+					// 微信虚拟支付扩展数据
+					expand_data = {
+						mode: wxpay_virtual.mode, // short_series_coin 代币充值; short_series_goods 道具直购
+						buy_quantity: wxpay_virtual.buy_quantity,
+						rate: uniPayConifg.rate || 100,
+						sandbox: uniPayConifg.sandbox,
+					};
+					if (wxpay_virtual.mode === "short_series_goods") {
+						expand_data.product_id = wxpay_virtual.product_id;
+						expand_data.goods_price = wxpay_virtual.goods_price;
+					}
+					// 获取用户的sessionKey
+					let { session_key } = await dao.opendbOpenData.getSessionKey({
+						appId: uniPayConifg.appId,
+						platform: "weixin-mp",
+						openid: openid
+					});
+					getOrderInfoParam.sessionKey = session_key;
+					getOrderInfoParam.mode = expand_data.mode;
+					getOrderInfoParam.buyQuantity = expand_data.buy_quantity;
+					getOrderInfoParam.productId = expand_data.product_id;
+					getOrderInfoParam.goodsPrice = expand_data.goods_price;
+					if (getOrderInfoParam.mode === "short_series_coin") {
+						// 计算支付金额
+						total_fee = expand_data.buy_quantity / (expand_data.rate || 100) * 100;
+					} else if (getOrderInfoParam.mode === "short_series_goods") {
+						// 计算支付金额
+						total_fee = expand_data.buy_quantity * expand_data.goods_price;
+					}
+				}
 				orderInfo = await uniPayInstance.getOrderInfo(getOrderInfoParam);
 				if (qr_code && orderInfo.codeUrl) {
 					res.qr_code_image = await libs.qrcode.toDataURL(orderInfo.codeUrl, {
@@ -367,6 +438,7 @@ class service {
 				appid,
 				custom,
 				create_date,
+				expand_data,
 				stat_data: {
 					platform: stat_platform,
 					app_version: clientInfo.appVersion,
@@ -415,7 +487,7 @@ class service {
 			payOrderInfo = await dao.uniPayOrders.find({
 				out_trade_no
 			});
-		} 
+		}
 		if (!payOrderInfo) {
 			throw { errCode: ERROR[52001] };
 		}
@@ -427,12 +499,16 @@ class service {
 		} else {
 			orderQueryJson.transactionId = transaction_id;
 		}
+		if (payOrderInfo.provider === "wxpay-virtual") {
+			orderQueryJson.openid = payOrderInfo.openid;
+		}
 		let queryRes;
 		if (typeof uniPayInstance.orderQuery === "function") {
 			queryRes = await uniPayInstance.orderQuery(orderQueryJson);
+			console.log('queryRes: ', queryRes)
 		} else {
 			// 无uniPayInstance.orderQuery函数时的兼容处理
-			if ([1,2].indexOf(payOrderInfo.status) > -1) {
+			if ([1, 2].indexOf(payOrderInfo.status) > -1) {
 				queryRes = {
 					tradeState: "SUCCESS",
 					tradeStateDesc: "订单已支付"
@@ -524,25 +600,38 @@ class service {
 		let provider = payOrderInfo.provider;
 		let uniPayConifg = await this.getUniPayConfig(payOrderInfo);
 		let uniPayInstance = await this.initUniPayInstance(payOrderInfo);
-
+		let refundParams = {
+			outTradeNo: out_trade_no,
+			outRefundNo,
+			totalFee,
+			refundFee,
+			refundDesc: refund_desc,
+			refundFeeType: refund_fee_type
+		};
+		if (payOrderInfo.provider === "wxpay-virtual") {
+			refundParams.openid = payOrderInfo.openid;
+			refundParams.refundReason = "3"; // 0-暂无描述 1-产品问题，影响使用或效果不佳 2-售后问题，无法满足需求 3-意愿问题，用户主动退款 4-价格问题 5-其他原因
+			refundParams.reqFrom = "2"; // 当前只支持"1"-人工客服退款，即用户电话给客服，由客服发起退款流程 "2"-用户自己发起退款流程 "3"-其他
+			// 查询当前可退款金额
+			refundParams.leftFee = totalFee - (payOrderInfo.refund_fee || 0);
+			// 实时查询当前可退款金额（此处注释可省一次请求）
+			// const orderQueryRes = await uniPayInstance.orderQuery({
+			// 	openid: payOrderInfo.openid,
+			// 	outTradeNo: payOrderInfo.out_trade_no
+			// });
+			// refundParams.leftFee = orderQueryRes.leftFee;
+		}
 		console.log(`---- ${out_trade_no} -- ${outRefundNo} -- ${totalFee/100} -- ${refundFee/100}`)
 		// 退款操作
 		try {
-			res.result = await uniPayInstance.refund({
-				outTradeNo: out_trade_no,
-				outRefundNo,
-				totalFee,
-				refundFee,
-				refundDesc: refund_desc,
-				refundFeeType: refund_fee_type
-			});
+			res.result = await uniPayInstance.refund(refundParams);
 		} catch (err) {
 			console.error(err);
 			let errMsg = err.message;
 			if (errMsg) {
 				if (errMsg.indexOf("verify failure") > -1) {
 					throw { errCode: ERROR[53005] };
-				} 
+				}
 				if (errMsg.indexOf("header too long") > -1) {
 					throw { errCode: ERROR[53005] };
 				}
@@ -558,7 +647,8 @@ class service {
 				// 修改订单状态
 				payOrderInfo = await dao.uniPayOrders.updateAndReturn({
 					whereJson: {
-						_id: payOrderInfo._id
+						_id: payOrderInfo._id,
+						"refund_list.out_refund_no": _.neq(outRefundNo)
 					},
 					dataJson: {
 						status: 2,
@@ -617,6 +707,9 @@ class service {
 				outTradeNo: out_trade_no,
 				outRefundNo: payOrderInfo.refund_list[0].out_refund_no
 			};
+			if (provider === "wxpay-virtual") {
+				refundQueryJson.openid = payOrderInfo.openid;
+			}
 			queryRes = await uniPayInstance.refundQuery(refundQueryJson);
 		} catch (err) {
 			throw { errCode: ERROR[53003], errMsg: err.errMsg };
@@ -660,6 +753,7 @@ class service {
 	 * @description 用于交易创建后，用户在一定时间内未进行支付，可调用该接口直接将未付款的交易进行关闭，避免重复支付。
 	 * 注意
 	 * 微信支付：订单生成后不能马上调用关单接口，最短调用时间间隔为 5 分钟。
+	 * 微信虚拟支付：不支持关闭订单
 	 */
 	async closeOrder(data = {}) {
 		let {
@@ -679,8 +773,10 @@ class service {
 		let closeOrderRes = await uniPayInstance.closeOrder({
 			outTradeNo: out_trade_no
 		});
-		if ((provider === "wxpay" && closeOrderRes.resultCode === "SUCCESS") || (provider === "alipay" && closeOrderRes.code ===
-				"10000")) {
+		let wxpayResult = (provider === "wxpay" && closeOrderRes.resultCode === "SUCCESS");
+		let alipayResult = (provider === "alipay" && closeOrderRes.code === "10000");
+
+		if (wxpayResult || alipayResult) {
 			// 修改订单状态为已取消
 			await dao.uniPayOrders.update({
 				whereJson: {
@@ -723,12 +819,34 @@ class service {
 			ua
 		});
 		let uniPayConifg = await this.getUniPayConfig({ provider, provider_pay_type, config_directory });
+		let needCacheSessionKey = false;
 		if (provider === "wxpay") {
-			return await libs.wxpay.getOpenid({
+			try {
+				// 如果配置了微信虚拟支付，则使用微信虚拟支付的配置作为微信获取openid的配置
+				let wxpayVirtualPayConifg = await this.getUniPayConfig({ provider: "wxpay-virtual", provider_pay_type: "mp", config_directory });
+				if (wxpayVirtualPayConifg && wxpayVirtualPayConifg.appId && wxpayVirtualPayConifg.secret) {
+					uniPayConifg = wxpayVirtualPayConifg;
+					needCacheSessionKey = true;
+				}
+			} catch (err) {}
+
+			let res = await libs.wxpay.getOpenid({
 				config: uniPayConifg,
 				code,
 				provider_pay_type,
 			});
+			if (needCacheSessionKey) {
+				// 将session_key保存到缓存表中
+				let cacheKey = {
+					appId: uniPayConifg.appId,
+					platform: "weixin-mp",
+					openid: res.openid
+				}
+				let session_key = res.session_key;
+				delete res.session_key;
+				await dao.opendbOpenData.setSessionKey(cacheKey, { session_key }, 30 * 24 * 60 * 60);
+			}
+			return res;
 		} else if (provider === "alipay") {
 			return await libs.alipay.getOpenid({
 				config: uniPayConifg,
@@ -778,7 +896,19 @@ class service {
 		let userOrderSuccess = false;
 		let pay_date;
 		if (verifyReceiptRes.tradeState !== "SUCCESS") {
-			throw { errCode: ERROR[54002] };
+			// 尝试使用相反的环境再次验证
+			let uniPayConifg = await this.getUniPayConfig({ provider: "appleiap", provider_pay_type: "app" });
+			uniPayInstance = uniPay.initAppleIapPayment({
+				...uniPayConifg,
+				sandbox: !uniPayConifg.sandbox,
+			});
+			verifyReceiptRes = await uniPayInstance.verifyReceipt({
+				receiptData: transaction_receipt
+			});
+			if (verifyReceiptRes.tradeState !== "SUCCESS") {
+				// 如果还是不成功，则校验不通过
+				throw { errCode: ERROR[54002] };
+			} 
 		}
 		// 支付成功
 		pay_date = Number(verifyReceiptRes.receipt.receipt_creation_date_ms);
@@ -793,7 +923,7 @@ class service {
 		let quantity = inApp.quantity; // 购买数量
 		let product_id = inApp.product_id; // 对应的内购产品id
 		let transaction_id = inApp.transaction_id; // 本次交易id
-		
+
 		if ((Date.now() - 1000 * 3600 * 24) > pay_date) {
 			// 订单已超24小时，不做处理，通知前端直接关闭订单。
 			return {
@@ -876,7 +1006,6 @@ class service {
 		};
 	}
 
-
 	/**
 	 * 获取对应支付配置
 	 * let uniPayConifg = await this.getUniPayConfig({ provider, provider_pay_type, config_directory });
@@ -914,7 +1043,7 @@ class service {
 			if (uniPayConifg.version === 3) {
 				try {
 					uniPayInstance = uniPay.initWeixinV3(uniPayConifg);
-				} catch(err){
+				} catch (err) {
 					console.error(err);
 					let errMsg = err.message;
 					if (errMsg && errMsg.indexOf("invalid base64 body") > -1) {
@@ -931,10 +1060,85 @@ class service {
 		} else if (provider === "appleiap") {
 			// ios内购
 			uniPayInstance = uniPay.initAppleIapPayment(uniPayConifg);
+		} else if (provider === "wxpay-virtual") {
+			// 微信虚拟支付
+			// 还需要额外传accessToken
+			uniPayConifg.accessToken = await this.getAccessToken(data);
+			uniPayInstance = uniPay.initWeixinVirtualPayment(uniPayConifg);
 		} else {
-			throw new Error(`${pay_type} : 不支持的支付方式`);
+			throw new Error(`${provider} : 不支持的支付方式`);
 		}
 		return uniPayInstance;
+	}
+
+	/**
+	 * 获取accessToken
+	 * let uniPayInstance = await service.pay.getAccessToken({ provider, provider_pay_type });
+	 */
+	async getAccessToken(data = {}) {
+		let uniPayConifg = await this.getUniPayConfig(data);
+		let cacheKey = {
+			appId: uniPayConifg.appId,
+			platform: "weixin-mp"
+		}
+		let cacheInfo = await dao.opendbOpenData.getAccessToken(cacheKey);
+		if (cacheInfo) {
+			// 缓存有值
+			return cacheInfo.access_token;
+		} else {
+			// 缓存无值
+			let getAccessTokenRes = await libs.wxpay.getAccessToken(uniPayConifg);
+			let accessToken = getAccessTokenRes.accessToken;
+			// 缓存accessToken
+			await dao.opendbOpenData.setAccessToken(cacheKey, {
+				access_token: getAccessTokenRes.accessToken,
+			}, getAccessTokenRes.expiresIn);
+			return accessToken;
+		}
+	}
+
+	/**
+	 * 获取sessionKey
+	 * let sessionKey = await service.pay.getSessionKey({ provider, provider_pay_type, openid });
+	 */
+	async getSessionKey(data = {}) {
+		let {
+			openid,
+		} = data;
+		// 获取用户的sessionKey
+		let uniPayConifg = await this.getUniPayConfig(data);
+		let { session_key } = await dao.opendbOpenData.getSessionKey({
+			appId: uniPayConifg.appId,
+			platform: "weixin-mp",
+			openid
+		});
+		return session_key;
+	}
+
+	/**
+	 * 请求微信小程序虚拟支付API
+	 * let res = await service.pay.requestWxpayVirtualApi(data);
+	 */
+	async requestWxpayVirtualApi(options = {}) {
+		let {
+			method,
+			data = {}
+		} = options;
+		// 微信虚拟支付固定参数
+		let provider = "wxpay-virtual";
+		let provider_pay_type = "mp";
+		// 获得微信小程序虚拟支付实例
+		let uniPayInstance = await this.initUniPayInstance({ provider, provider_pay_type });
+		// 调用微信小程序虚拟支付云端API
+
+		if (["currencyPay"].indexOf(method) > -1) {
+			if (!data.sessionKey) {
+				data.sessionKey = await this.getSessionKey({ ...data, provider, provider_pay_type });
+			}
+		}
+
+		let res = await uniPayInstance[method](data);
+		return res;
 	}
 
 }

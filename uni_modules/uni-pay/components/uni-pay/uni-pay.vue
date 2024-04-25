@@ -174,6 +174,7 @@
 				},
 				originalRroviders: ["wxpay","alipay"],
 				currentProviders: ["wxpay","alipay"],
+				openid: ""
 			}
 		},
 		async mounted() {
@@ -186,7 +187,10 @@
 					provider: "wxpay",
 					code
 				});
-				if (res) myOpenid = res.openid;
+				if (res) {
+					myOpenid = res.openid;
+					this.openid = res.openid;
+				} 
 				// #endif
 				// #ifdef MP-ALIPAY
 				code = await this.getCode();
@@ -194,7 +198,10 @@
 					provider: "alipay",
 					code
 				});
-				if (res) myOpenid = res.openid;
+				if (res) {
+					myOpenid = res.openid;
+					this.openid = res.openid;
+				}
 				// #endif
 			}
 			// #ifndef MP
@@ -244,7 +251,7 @@
 					this.createOrder({ provider: this.currentProviders[0] });
 				} else {
 					if (this.modeCom === "pc") {
-						await this._pcChooseProvider(this.currentProviders[0]);
+						this._pcChooseProvider(this.currentProviders[0]);
 					}
 					this.openPopup("payPopup");
 				}
@@ -259,7 +266,7 @@
 				}
 				// #ifdef H5
 				// 判断如果是pc访问，则强制扫码模式
-				if (jsSdk.checkPlatform() === "pc") {
+				if (["pc", "pc-weixin"].indexOf(jsSdk.checkPlatform()) > -1) {
 					options.qr_code = true;
 				}
 				// #endif
@@ -274,6 +281,7 @@
 					qr_code: options.qr_code,
 					custom: options.custom,
 					other: options.other,
+					wxpay_virtual: options.wxpay_virtual, // 微信小程序虚拟支付需要
 				};
 				if (myOpenid) {
 					createOrderData.openid = myOpenid;
@@ -338,31 +346,50 @@
 					}
 					// #endif
 					// #ifndef H5
-					uni.requestPayment({
-						// #ifdef APP-PLUS
-						provider: res.provider, // App端此参数必填，可以通过uni.getProvider获取
-						// #endif
-						// #ifdef MP-WEIXIN
-						...res.order,
-						// #endif
-						// #ifdef APP-PLUS || MP-ALIPAY
-						orderInfo: res.order,
-						// #endif
-						...res.order,
-						success:(res)=>{
-							this._getOrder();
-						},
-						fail:(err)=>{
-							if (err.errMsg.indexOf("fail cancel") == -1) {
-								// 发起支付失败
-								console.error("uni.requestPayment:fail", err);
-								this.$emit("fail", err);
-							} else {
-								// 用户取消支付
-								this.$emit("cancel", err);
+					if (res.provider === "wxpay-virtual") {
+						uni.requestVirtualPayment({
+							...res.order,
+							success: (res) => {
+								this._getOrder();
+							},
+							fail: (err) => {
+								if (err.errMsg.indexOf("fail cancel") == -1) {
+									// 发起支付失败
+									console.error("uni.requestVirtualPayment:fail", err);
+									this.$emit("fail", err);
+								} else {
+									// 用户取消支付
+									this.$emit("cancel", err);
+								}
 							}
-						}
-					});
+						})
+					} else {
+						uni.requestPayment({
+							// #ifdef APP-PLUS
+							provider: res.provider, // App端此参数必填，可以通过uni.getProvider获取
+							// #endif
+							// #ifdef MP-WEIXIN
+							...res.order,
+							// #endif
+							// #ifdef APP-PLUS || MP-ALIPAY
+							orderInfo: res.order,
+							// #endif
+							...res.order,
+							success:(res)=>{
+								this._getOrder();
+							},
+							fail:(err)=>{
+								if (err.errMsg.indexOf("fail cancel") == -1) {
+									// 发起支付失败
+									console.error("uni.requestPayment:fail", err);
+									this.$emit("fail", err);
+								} else {
+									// 用户取消支付
+									this.$emit("cancel", err);
+								}
+							}
+						});
+					}
 					// #endif
 				}
 			},

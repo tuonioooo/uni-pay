@@ -23,6 +23,10 @@ module.exports = {
 		} else {
 			clientInfo = this.getClientInfo();
 		}
+		
+		if (['zh-Hans','en'].indexOf(clientInfo.locale) === -1) {
+			clientInfo.locale = 'zh-Hans';
+		}
 
 		// 挂载uni-id实例到this上，方便后续调用
 		this.uniIdCommon = uniIdCommon.createInstance({
@@ -95,6 +99,7 @@ module.exports = {
 			clientInfo, // 兼容云对象调用云对象模式
 			cloudInfo, // 兼容云对象调用云对象模式
 			config_directory,
+			wxpay_virtual, // 仅用于微信虚拟支付
 		} = data;
 
 		if (!clientInfo) clientInfo = this.getClientInfo();
@@ -118,6 +123,7 @@ module.exports = {
 			clientInfo,
 			cloudInfo,
 			config_directory,
+			wxpay_virtual,
 		});
 
 		return res;
@@ -259,7 +265,7 @@ module.exports = {
 			};
 		}
 	},
-	
+
 	/**
 	 * 验证iosIap苹果内购支付凭据
 	 */
@@ -275,7 +281,30 @@ module.exports = {
 			transaction_identifier
 		});
 	},
-	
-	
+
+	/**
+	 * 接收微信小程序虚拟支付异步通知
+	 */
+	async wxpayVirtualNotify(data) {
+		const httpInfo = this.getHttpInfo();
+		const clientInfo = this.getClientInfo();
+		const cloudInfo = this.getCloudInfo();
+		return service.pay.wxpayVirtualNotify({
+			httpInfo,
+			clientInfo,
+			cloudInfo
+		});
+	},
+	/**
+	 * 请求微信小程序虚拟支付API
+	 */
+	async requestWxpayVirtualApi(data) {
+		const clientInfo = this.getClientInfo();
+		if (clientInfo.source !== "function") {
+			throw new Error("requestWxpayVirtualApi只能通过云端调云端的方式调用");
+		}
+		let res = await service.pay.requestWxpayVirtualApi(data);
+		return res;
+	},
 
 }

@@ -1,3 +1,8 @@
+## 2.2.0（2024-03-11）
+- 【重要】新增微信小程序虚拟支付 [配置参数](https://doc.dcloud.net.cn/uniCloud/uni-pay/uni-app.html#config-wxpay-virtual-mp) 、[代币充值](https://doc.dcloud.net.cn/uniCloud/uni-pay/uni-app.html#short-series-coin) 、[道具直购](https://doc.dcloud.net.cn/uniCloud/uni-pay/uni-app.html#short-series-goods)
+## 2.1.5（2024-01-13）
+- 【调整】删除 `db_init.json` 文件，使用新的数据库初始化方式（右键database目录-初始化云数据库）
+- 【修复】解决了当未传 `out_trade_no` 时，可能会出现商户订单号重复的错误提示问题
 ## 2.1.4（2023-09-04）
 - 【修复】支付宝小程序支付一进入页面获取openid时报签名错误的问题
 ## 2.1.3（2023-08-16）
