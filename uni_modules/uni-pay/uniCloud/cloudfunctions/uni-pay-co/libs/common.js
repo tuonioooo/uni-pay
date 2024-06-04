@@ -108,7 +108,8 @@ common.getProviderPayType = function(data) {
 		platform,
 		provider,
 		ua,
-		qr_code
+		qr_code,
+		provider_pay_method
 	} = data;
 
 	// 扫码支付
@@ -122,12 +123,12 @@ common.getProviderPayType = function(data) {
 
 	// 微信公众号支付
 
-	if (platform === "web" && provider === "wxpay" && ua.toLowerCase().indexOf("micromessenger") > -1) return "jsapi";
+	if (platform === "web" && (provider === "wxpay" || provider_pay_method === "wxpay") && ua.toLowerCase().indexOf("micromessenger") > -1) return "jsapi";
 
 	// 微信外部浏览器支付
-	if (platform === "web" && provider === "wxpay" && ua.toLowerCase().indexOf("micromessenger") === -1) return "mweb";
+	if (platform === "web" && (provider === "wxpay" || provider_pay_method === "wxpay") && ua.toLowerCase().indexOf("micromessenger") === -1) return "mweb";
 
-	if (platform === "web" && provider === "alipay") return "native";
+	if (platform === "web" && (provider === "alipay" || provider_pay_method === "alipay")) return "native";
 
 	throw new Error(`不支持的支付方式${provider}-${platform}`);
 };

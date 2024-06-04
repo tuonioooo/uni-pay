@@ -100,6 +100,8 @@ module.exports = {
 			cloudInfo, // 兼容云对象调用云对象模式
 			config_directory,
 			wxpay_virtual, // 仅用于微信虚拟支付
+			provider_pay_method, // 仅用于连连支付
+			return_url, // 仅用于连连支付
 		} = data;
 
 		if (!clientInfo) clientInfo = this.getClientInfo();
@@ -124,6 +126,8 @@ module.exports = {
 			cloudInfo,
 			config_directory,
 			wxpay_virtual,
+			provider_pay_method,
+			return_url
 		});
 
 		return res;
@@ -171,12 +175,15 @@ module.exports = {
 			refund_desc, // 退款描述
 			refund_fee, // 退款金额
 		} = data;
+		
+		const cloudInfo = this.getCloudInfo();
 
 		res = await service.pay.refund({
 			out_trade_no,
 			out_refund_no,
 			refund_desc,
 			refund_fee,
+			cloudInfo,
 		});
 
 		return res;
@@ -221,6 +228,7 @@ module.exports = {
 			code,
 			clientInfo, // 兼容云对象调用云对象模式
 			config_directory,
+			provider_pay_method,
 		} = data;
 
 		if (!clientInfo) clientInfo = this.getClientInfo();
@@ -230,6 +238,7 @@ module.exports = {
 			code,
 			clientInfo,
 			config_directory,
+			provider_pay_method,
 		});
 
 		return res;

@@ -23,6 +23,12 @@
 			"style": {
 				"navigationBarTitleText": "微信小程序虚拟支付示例"
 			}
+		},
+		{
+			"path": "pages/lianlianpay/lianlianpay",
+			"style": {
+				"navigationBarTitleText": "连连支付-惠支付示例"
+			}
 		}
 	],
 	"subPackages": [

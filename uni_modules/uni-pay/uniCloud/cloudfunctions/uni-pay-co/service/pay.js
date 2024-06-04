@@ -206,6 +206,8 @@ class service {
 			custom, // 自定义参数（不会发送给第三方支付服务器）
 			other, // 其他请求参数（会发送给第三方支付服务器）
 			wxpay_virtual, // 仅用于微信虚拟支付
+			provider_pay_method, // 仅用于连连支付
+			return_url, // 仅用于连连支付
 		} = data;
 		let subject = description;
 		let body = description;
@@ -281,18 +283,20 @@ class service {
 			platform,
 			provider,
 			ua,
-			qr_code
+			qr_code,
+			provider_pay_method
 		});
 		res.provider_pay_type = provider_pay_type;
+		res.provider_pay_method = provider_pay_method;
 		// 拼接实际异步回调地址
 		let finalNotifyUrl = `${currentNotifyUrl}${notifyPath}${provider}-${provider_pay_type}/${config_directory}`;
 
 		// 获取uniPay交易类型
 		let tradeType = libs.common.getTradeType({ provider, provider_pay_type });
 
-		let uniPayConifg = await this.getUniPayConfig({ provider, provider_pay_type, config_directory });
+		let uniPayConifg = await this.getUniPayConfig({ provider, provider_pay_type, config_directory, provider_pay_method });
 		// 初始化uniPayInstance
-		let uniPayInstance = await this.initUniPayInstance({ provider, provider_pay_type, config_directory });
+		let uniPayInstance = await this.initUniPayInstance({ provider, provider_pay_type, config_directory, provider_pay_method });
 
 		// 获取支付信息
 		let getOrderInfoParam = {
@@ -321,6 +325,14 @@ class service {
 					delete getOrderInfoParam.sceneInfo.h5_info.wap_name;
 				}
 			}
+		}
+		if (provider === "lianlianpay") {
+			// 连连支付特殊处理
+			getOrderInfoParam.spbillCreateIp = client_ip;
+			getOrderInfoParam.provider = provider_pay_method;
+			getOrderInfoParam.payType = provider_pay_type;
+			getOrderInfoParam.uid = user_id || "default-uid"; // 因为必须要有uid，如果没有则设置为default-uid
+			if (return_url) getOrderInfoParam.urlReturn = return_url;
 		}
 		let expand_data;
 		try {
@@ -419,6 +431,7 @@ class service {
 			await dao.uniPayOrders.add({
 				provider,
 				provider_pay_type,
+				provider_pay_method,
 				config_directory,
 				uni_platform: platform,
 				status: 0,
@@ -575,7 +588,8 @@ class service {
 			out_refund_no, // 退款单号（若不传，则自动生成）
 			refund_desc = "用户申请退款",
 			refund_fee: myRefundFee,
-			refund_fee_type = "CNY"
+			refund_fee_type = "CNY",
+			cloudInfo,
 		} = data;
 
 		let res = { errCode: 0, errMsg: 'ok' };
@@ -620,6 +634,13 @@ class service {
 			// 	outTradeNo: payOrderInfo.out_trade_no
 			// });
 			// refundParams.leftFee = orderQueryRes.leftFee;
+		} else if (payOrderInfo.provider === "lianlianpay"){
+			// 连连支付需要添加异步退款回调
+			let { notifyUrl = {} } = config;
+			let { spaceId } = cloudInfo;
+			let currentNotifyUrl = notifyUrl[spaceId] || notifyUrl["default"]; // 异步回调地址
+			refundParams.notifyUrl = `${currentNotifyUrl}${notifyPath}${payOrderInfo.provider}-${payOrderInfo.provider_pay_type}/${payOrderInfo.config_directory}`;
+			console.log('refundParams.notifyUrl: ', refundParams.notifyUrl)
 		}
 		console.log(`---- ${out_trade_no} -- ${outRefundNo} -- ${totalFee/100} -- ${refundFee/100}`)
 		// 退款操作
@@ -775,8 +796,9 @@ class service {
 		});
 		let wxpayResult = (provider === "wxpay" && closeOrderRes.resultCode === "SUCCESS");
 		let alipayResult = (provider === "alipay" && closeOrderRes.code === "10000");
+		let otherResult = closeOrderRes.code === 0;
 
-		if (wxpayResult || alipayResult) {
+		if (wxpayResult || alipayResult || otherResult) {
 			// 修改订单状态为已取消
 			await dao.uniPayOrders.update({
 				whereJson: {
@@ -807,6 +829,7 @@ class service {
 			code, // 用户登录获取的code
 			clientInfo, // 客户端环境
 			config_directory,
+			provider_pay_method,
 		} = data;
 		if (!code) {
 			throw { errCode: ERROR[51002] };
@@ -816,20 +839,22 @@ class service {
 		let provider_pay_type = libs.common.getProviderPayType({
 			provider,
 			platform,
-			ua
+			ua,
+			provider_pay_method
 		});
-		let uniPayConifg = await this.getUniPayConfig({ provider, provider_pay_type, config_directory });
+		let uniPayConifg = await this.getUniPayConfig({ provider, provider_pay_type, config_directory, provider_pay_method });
 		let needCacheSessionKey = false;
-		if (provider === "wxpay") {
+		if (provider === "wxpay" || provider_pay_method === "wxpay") {
 			try {
-				// 如果配置了微信虚拟支付，则使用微信虚拟支付的配置作为微信获取openid的配置
-				let wxpayVirtualPayConifg = await this.getUniPayConfig({ provider: "wxpay-virtual", provider_pay_type: "mp", config_directory });
-				if (wxpayVirtualPayConifg && wxpayVirtualPayConifg.appId && wxpayVirtualPayConifg.secret) {
-					uniPayConifg = wxpayVirtualPayConifg;
-					needCacheSessionKey = true;
+				// 如果是小程序支付，且配置了微信虚拟支付，则使用微信虚拟支付的配置作为微信获取openid的配置
+				if (provider_pay_type === "mp") {
+					let wxpayVirtualPayConifg = await this.getUniPayConfig({ provider: "wxpay-virtual", provider_pay_type: "mp", config_directory });
+					if (wxpayVirtualPayConifg && wxpayVirtualPayConifg.appId && wxpayVirtualPayConifg.secret) {
+						uniPayConifg = wxpayVirtualPayConifg;
+						needCacheSessionKey = true;
+					}
 				}
 			} catch (err) {}
-
 			let res = await libs.wxpay.getOpenid({
 				config: uniPayConifg,
 				code,
@@ -847,7 +872,7 @@ class service {
 				await dao.opendbOpenData.setSessionKey(cacheKey, { session_key }, 30 * 24 * 60 * 60);
 			}
 			return res;
-		} else if (provider === "alipay") {
+		} else if (provider === "alipay" || provider_pay_method === "alipay") {
 			return await libs.alipay.getOpenid({
 				config: uniPayConifg,
 				code,
@@ -1008,23 +1033,39 @@ class service {
 
 	/**
 	 * 获取对应支付配置
-	 * let uniPayConifg = await this.getUniPayConfig({ provider, provider_pay_type, config_directory });
+	 * let uniPayConifg = await this.getUniPayConfig({ provider, provider_pay_type, config_directory, provider_pay_method });
 	 */
 	async getUniPayConfig(data = {}) {
 		let {
-			provider,
-			provider_pay_type,
-			config_directory
+			provider, // 支付供应商 wxpay 微信支付 alipay 支付宝支付 appleiap ios内购支付 wxpay-virtual 微信虚拟支付  lianlianpay 连连支付
+			provider_pay_type, // 支付类型 mp 小程序 app APP native 扫码 jsapi 公众号 mweb 外部H5
+			config_directory, // 配置目录
+			provider_pay_method, // 聚合支付模式，如连连支付下的支付方法 wxpay 微信支付 alipay 支付宝支付
 		} = data;
 		let config = this.getConfig(data);
-		if (config && config[provider] && config[provider][provider_pay_type]) {
-			let uniPayConfig = config[provider][provider_pay_type];
-			if (!uniPayConfig.appId && provider !== "appleiap") {
+		if (config && config[provider]) {
+			let realityConfig;
+			let uniPayConfig;
+			if (provider_pay_method && provider !== provider_pay_method) {
+				uniPayConfig = config[provider][provider_pay_method] && config[provider][provider_pay_method][provider_pay_type];
+			} else {
+				uniPayConfig = config[provider][provider_pay_type];
+			}
+			let defaultUniPayConfig = config[provider]["default"];
+			if (defaultUniPayConfig) {
+				realityConfig = Object.assign({}, uniPayConfig, defaultUniPayConfig);
+			} else {
+				realityConfig = uniPayConfig;
+			}
+			if (!realityConfig) {
+				throw new Error(`${provider}_${provider_pay_type} : 商户支付配置错误`);
+			}
+			if (typeof realityConfig.appId === "string" && !realityConfig.appId) {
 				throw new Error(`uni-pay配置${provider}.${provider_pay_type}节点下的appId不能为空`);
 			}
-			return uniPayConfig;
+			return realityConfig;
 		} else {
-			throw new Error(`${provider}_${provider_pay_type} : 商户支付配置错误`);
+			throw new Error(`${provider} : 商户支付配置错误`);
 		}
 	}
 
@@ -1065,6 +1106,9 @@ class service {
 			// 还需要额外传accessToken
 			uniPayConifg.accessToken = await this.getAccessToken(data);
 			uniPayInstance = uniPay.initWeixinVirtualPayment(uniPayConifg);
+		} else if (provider === "lianlianpay") {
+			// 连连支付-惠支付
+			uniPayInstance = uniPay.initLianLianPayment(uniPayConifg);
 		} else {
 			throw new Error(`${provider} : 不支持的支付方式`);
 		}

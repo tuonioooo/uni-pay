@@ -65,8 +65,8 @@
 						<text class="qrcode-popup-info-fee">{{ (options.total_fee / 100).toFixed(2) }}</text>
 						<text>元</text>
 					</view>
-					<view v-if="options.provider == 'wxpay'">请用微信扫码支付</view>
-					<view v-else-if="options.provider == 'alipay'">请用支付宝扫码支付</view>
+					<view v-if="getProviderPayMethod(options) == 'wxpay'">请用微信扫码支付</view>
+					<view v-else-if="getProviderPayMethod(options) == 'alipay'">请用支付宝扫码支付</view>
 				</view>
 				<button type="primary" @click="_getOrder()">我已完成支付</button>
 				<view class="qrcode-popup-cancel" @click="closePopup('qrcodePopup')">暂不支付</view>
@@ -160,7 +160,14 @@
 			debug: {
 				Type: Boolean,
 				default: false
-			}
+			},
+			/**
+			 * 连连支付必传参数
+			 */
+			provider: {
+				Type: String,
+				default: ""
+			},
 		},
 		data() {
 			return {
@@ -234,7 +241,7 @@
 		methods: {
 			// 发起支付 - 打开支付选项弹窗
 			async open(options = {}) {
-				if (options.provider) {
+				if (options.provider && !this.provider) {
 					let providers = [];
 					this.originalRroviders.map((item, index) => {
 						if (options.provider.indexOf(item) > -1) {
@@ -264,6 +271,10 @@
 					// ios内购走特殊逻辑
 					return this._appleiapCreateOrder(options);
 				}
+				if (this.provider) {
+					options.provider = this.provider;
+					options.provider_pay_method = this.getProviderPayMethod(data);
+				}
 				// #ifdef H5
 				// 判断如果是pc访问，则强制扫码模式
 				if (["pc", "pc-weixin"].indexOf(jsSdk.checkPlatform()) > -1) {
@@ -272,6 +283,7 @@
 				// #endif
 				let createOrderData = {
 					provider: options.provider,
+					provider_pay_method: options.provider_pay_method, // 连连支付需要
 					total_fee: options.total_fee,
 					openid: myOpenid,
 					order_no: options.order_no,
@@ -282,12 +294,13 @@
 					custom: options.custom,
 					other: options.other,
 					wxpay_virtual: options.wxpay_virtual, // 微信小程序虚拟支付需要
+					return_url: options.return_url, // 连连支付需要
 				};
 				if (myOpenid) {
 					createOrderData.openid = myOpenid;
 				}
 				// #ifdef H5
-				if (options.openid && options.provider === "wxpay") createOrderData.openid = options.openid;
+				if (options.openid && this.getProviderPayMethod(options) === "wxpay") createOrderData.openid = options.openid;
 				// #endif
 				try {
 					let res = await uniPayCo.createOrder(createOrderData);
@@ -721,6 +734,9 @@
 				}
 				uni.setStorageSync(key, list);
 			},
+			getProviderPayMethod(options = {}){
+				return options.provider_pay_method || options.provider;
+			}
 		},
 		watch: {
 
