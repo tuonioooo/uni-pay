@@ -185,6 +185,11 @@ common.returnNotifySUCCESS = function(data) {
 			"ErrCode": 0,
 			"ErrMsg": "success"
 		}
+	} else if (provider === "lianlianpay") {
+		return {
+			"ret_code":"0000",
+			"ret_msg":"交易成功"
+		}
 	}
 	return "success";
 };
