@@ -124,13 +124,18 @@ class service {
 				}
 				if (typeof orderPaySuccess === "function") {
 					console.log('用户自己的回调逻辑 - 开始执行');
-					userOrderSuccess = await orderPaySuccess({
-						verifyResult,
-						data: payOrderInfo,
-						clientInfo,
-						cloudInfo
-					});
-					console.log('用户自己的回调逻辑 - 执行完成');
+					try {
+						userOrderSuccess = await orderPaySuccess({
+							verifyResult,
+							data: payOrderInfo,
+							clientInfo,
+							cloudInfo
+						});
+						console.log('用户自己的回调逻辑 - 执行完成');
+					} catch(err){
+						userOrderSuccess = false;
+						console.log('用户自己的回调逻辑 - 执行异常', err);
+					}
 				}
 				console.log('userOrderSuccess', userOrderSuccess);
 				// 用户自己的逻辑处理 结束-----------------------------------------------------------
