@@ -333,6 +333,15 @@ class service {
 			getOrderInfoParam.payType = provider_pay_type;
 			getOrderInfoParam.uid = user_id || "default-uid"; // 因为必须要有uid，如果没有则设置为default-uid
 			if (return_url) getOrderInfoParam.urlReturn = return_url;
+			// 注册时间 格式 yyyyMMddHHmmss
+			if (getOrderInfoParam.uid !== "default-uid") {
+				let userInfo = await dao.uniIdUsers.findById(id);
+				if (userInfo && userInfo.register_date) {
+					getOrderInfoParam.registerDate = libs.common.formatTime(userInfo.register_date, "yyyyMMddHHmmss");
+				}
+			} else {
+				getOrderInfoParam.registerDate = "20240612111016"; // 匿名用户统一使用此时间
+			}
 		}
 		let expand_data;
 		try {
