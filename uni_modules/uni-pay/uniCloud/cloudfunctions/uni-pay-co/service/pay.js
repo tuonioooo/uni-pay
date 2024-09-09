@@ -440,6 +440,8 @@ class service {
 			await dao.uniPayOrders.updateById(payOrderInfo._id, {
 				provider,
 				provider_pay_type,
+				provider_appid: uniPayConifg.appId,
+				custom
 			});
 		}
 		// 自动删除3天前的订单（未付款订单）
