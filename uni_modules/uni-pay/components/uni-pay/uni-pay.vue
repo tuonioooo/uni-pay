@@ -338,7 +338,7 @@
 					} else {
 						// 外部浏览器支付
 						let codeUrl = res.order.codeUrl;
-						let mwebUrl = res.order.mwebUrl || res.order.mweb_url;
+						let mwebUrl = res.order.h5Url || res.order.mwebUrl || res.order.mweb_url;
 						setTimeout(() => {
 							this.openPopup("payConfirmPopup");
 							window.location.href = codeUrl || mwebUrl;
