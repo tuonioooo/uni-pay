@@ -6,15 +6,16 @@
 			<view class="hr"></view>
 		</view>
 		<view class="info-box">
-			<view class="info-amount">¥ {{ (options.total_fee / 100).toFixed(2) }}</view>
+			<view class="info-amount" v-if="options.total_fee">¥ {{ (options.total_fee / 100).toFixed(2) }}</view>
+			<view class="info-amount" v-else>¥ 0</view>
 			<view class="left-circle"></view>
 			<view class="right-circle"></view>
 			<view class="info-main">
 				<view class="info-cell">
 					<view class="left">订单编号</view>
-					<view class="right">{{ options.order_no }}</view>
+					<view class="right">{{ options.order_no || "-" }}</view>
 				</view>
-				<view class="info-cell">
+				<view class="info-cell" v-if="options.pay_date">
 					<view class="left">付款时间</view>
 					<view class="right">{{ timeFormat(options.pay_date,'yyyy-MM-dd hh:mm:ss') }}</view>
 				</view>
