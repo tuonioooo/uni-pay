@@ -1048,6 +1048,9 @@ class service {
 			// 还需要额外传accessToken
 			uniPayConifg.accessToken = await this.getAccessToken(data);
 			uniPayInstance = uniPay.initWeixinVirtualPayment(uniPayConifg);
+		} else if (provider === "huawei") {
+			// 华为支付
+			uniPayInstance = uniPay.initHuaWei(uniPayConifg);
 		} else {
 			throw new Error(`${provider} : 不支持的支付方式`);
 		}

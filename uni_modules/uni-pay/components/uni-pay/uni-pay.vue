@@ -365,13 +365,13 @@
 						})
 					} else {
 						uni.requestPayment({
-							// #ifdef APP-PLUS
+							// #ifdef APP
 							provider: res.provider, // App端此参数必填，可以通过uni.getProvider获取
 							// #endif
 							// #ifdef MP-WEIXIN
 							...res.order,
 							// #endif
-							// #ifdef APP-PLUS || MP-ALIPAY
+							// #ifdef APP || MP-ALIPAY
 							orderInfo: res.order,
 							// #endif
 							...res.order,
@@ -381,7 +381,7 @@
 							fail:(err)=>{
 								if (err.errMsg.indexOf("fail cancel") == -1) {
 									// 发起支付失败
-									console.error("uni.requestPayment:fail", err);
+									console.error("uni.requestPayment:fail", JSON.stringify(err));
 									this.$emit("fail", err);
 								} else {
 									// 用户取消支付

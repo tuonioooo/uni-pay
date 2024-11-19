@@ -23,6 +23,12 @@
 			"style": {
 				"navigationBarTitleText": "微信小程序虚拟支付示例"
 			}
+		},
+		{
+			"path": "pages/huawei/huawei",
+			"style": {
+				"navigationBarTitleText": "华为支付示例"
+			}
 		}
 	],
 	"subPackages": [
