@@ -1,11 +1,21 @@
 {
 	"pages": [
+		// #ifndef MP-HARMONY
 		{
 			"path": "pages/index/index",
 			"style": {
 				"navigationBarTitleText": "uni-pay示例"
 			}
 		},
+		// #endif
+		// #ifdef MP-HARMONY
+		{
+			"path": "pages/huawei/huawei",
+			"style": {
+				"navigationBarTitleText": "华为支付示例"
+			}
+		},
+		// #endif
 		{
 			"path": "pages/order-detail/order-detail",
 			"style": {
@@ -23,34 +33,27 @@
 			"style": {
 				"navigationBarTitleText": "微信小程序虚拟支付示例"
 			}
-		}
-	],
-	"subPackages": [
+		},
 		{
-			"root": "uni_modules/uni-pay/pages",
-			"pages": [
-				{
-					"path": "success/success",
-					"style": {
-						"navigationBarTitleText": "",
-						"backgroundColor": "#F8F8F8"
-					}
-				},
-				{
-					"path": "ad-interactive-webview/ad-interactive-webview",
-					"style": {
-						"navigationBarTitleText": "ad",
-						"backgroundColor": "#F8F8F8"
-					}
-				},
-				{
-					"path": "pay-desk/pay-desk",
-					"style": {
-						"navigationBarTitleText": "收银台",
-						"backgroundColor": "#F8F8F8"
-					}
-				}
-			]
+			"path": "uni_modules/uni-pay/pages/success/success",
+			"style": {
+				"navigationBarTitleText": "",
+				"backgroundColor": "#F8F8F8"
+			}
+		},
+		{
+			"path": "uni_modules/uni-pay/pages/ad-interactive-webview/ad-interactive-webview",
+			"style": {
+				"navigationBarTitleText": "ad",
+				"backgroundColor": "#F8F8F8"
+			}
+		},
+		{
+			"path": "uni_modules/uni-pay/pages/pay-desk/pay-desk",
+			"style": {
+				"navigationBarTitleText": "收银台",
+				"backgroundColor": "#F8F8F8"
+			}
 		}
 	],
 	"globalStyle": {

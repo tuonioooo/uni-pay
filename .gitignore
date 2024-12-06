@@ -8,3 +8,4 @@ unpackage/
 .hbuilderx
 package-lock.json
 /uniCloud-tcb/database/*.jql
+/harmony-mp-configs/

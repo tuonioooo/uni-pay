@@ -99,8 +99,9 @@ module.exports = {
 			clientInfo, // 兼容云对象调用云对象模式
 			cloudInfo, // 兼容云对象调用云对象模式
 			wxpay_virtual, // 仅用于微信虚拟支付
+			biz_type, // 业务类型，仅用于华为支付
 		} = data;
-
+	
 		if (!clientInfo) clientInfo = this.getClientInfo();
 		if (!cloudInfo) cloudInfo = this.getCloudInfo();
 
@@ -122,6 +123,7 @@ module.exports = {
 			clientInfo,
 			cloudInfo,
 			wxpay_virtual,
+			biz_type
 		});
 
 		return res;

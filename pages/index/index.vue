@@ -8,14 +8,13 @@
 			<view class="label">支付金额（单位分，100=1元）：</view>
 			<view><input v-model.number="total_fee" /></view>
 		</view>
+		<!-- #ifdef APP || H5 -->
 		<button @click="open()">打开收银台（弹窗模式）</button>
 		<!-- <view class="tips">支付前，让用户自己选择微信还是支付宝</view> -->
-		<!-- #ifdef APP || H5 -->
 		<view v-if="!isPcCom">
 			<button @click="toPayDesk">打开收银台（新页面模式）</button>
 			<!-- <view class="tips">支付前，让用户自己选择微信还是支付宝</view> -->
 		</view>
-		
 		<!-- #endif -->
 		<!-- #ifdef MP-WEIXIN || H5 || APP -->
 		<button @click="createOrder('wxpay')">直接发起支付（微信）</button>

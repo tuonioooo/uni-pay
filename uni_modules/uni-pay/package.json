@@ -1,14 +1,14 @@
 {
   "id": "uni-pay",
   "displayName": "uni-pay",
-  "version": "2.2.3",
+  "version": "2.2.4",
   "description": "更简单的支付接口调用方式、拉齐不同支付平台",
   "keywords": [
-    "unipay",
     "uni-pay",
     "微信支付",
     "支付宝",
-    "ios内购"
+    "ios内购",
+    "华为支付"
 ],
   "repository": "https://gitcode.net/dcloud/uni-pay.git",
   "engines": {
@@ -45,9 +45,10 @@
       },
       "client": {
         "App": {
-          "app-vue": "y",
-          "app-nvue": "y",
-					"app-uvue": "n"
+            "app-vue": "y",
+            "app-nvue": "y",
+            "app-uvue": "n",
+            "app-harmony": "u"
         },
         "H5-mobile": {
           "Safari": "y",
@@ -70,7 +71,7 @@
           "QQ": "u"
         },
         "快应用": {
-          "华为": "u",
+          "华为": "y",
           "联盟": "u"
         },
         "Vue": {
