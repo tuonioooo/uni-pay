@@ -12,55 +12,55 @@
 		
 		<button @click="getOrderPopup(true)">查询支付状态</button>
 		<!-- 查询支付的弹窗 -->
-		<uni-popup ref="getOrderPopup" type="bottom" :safe-area="false">
+		<view class="get-order-popup-box" v-if="getOrderPopupShow">
+			<view class="get-order-popup-mask" @click="getOrderPopupShow=false"></view>
 			<view class="get-order-popup">
-				<view class="label">第三方交易单号：</view>
+				<view class="label">插件支付单号：</view>
 				<view class="mt20">
-					<input class="pd2030" v-model="transaction_id" placeholder="请输入" />
-					<view class="tips">可从支付宝账单（订单号）、微信账单（交易单号）中复制</view>
+					<input class="pd2030" v-model="out_trade_no" placeholder="请输入" />
 				</view>
 				<view class="mt20">
 					<button @click="getOrder">查询支付状态</button>
 				</view>
 				<view class="mt20" v-if="getOrderRes.transaction_id">
 					<table class="table">
-						<tr>
+						<tr class="tr">
 							<td class="align-left">订单描述</td>
 							<td class="align-right">{{ getOrderRes.description }}</td>
 						</tr>
-						<tr>
+						<tr class="tr">
 							<td class="align-left">支付金额</td>
 							<td class="align-right">{{ (getOrderRes.total_fee / 100).toFixed(2) }}</td>
 						</tr>
-						<tr>
+						<tr class="tr">
 							<td class="align-left">付款时间</td>
 							<td class="align-right">{{ timeFormat(getOrderRes.pay_date,'yyyy-MM-dd hh:mm:ss') }}</td>
 						</tr>
-						<tr>
+						<tr class="tr">
 							<td class="align-left">支付方式</td>
 							<td class="align-right">{{ providerFormat(getOrderRes.provider) }}</td>
 						</tr>
-						<tr>
+						<tr class="tr">
 							<td class="align-left">第三方交易单号</td>
 							<td class="align-right">{{ getOrderRes.transaction_id }}</td>
 						</tr>
-						<tr>
+						<tr class="tr">
 							<td class="align-left">插件支付单号</td>
 							<td class="align-right">{{ getOrderRes.out_trade_no }}</td>
 						</tr>
-						<tr>
+						<tr class="tr">
 							<td class="align-left">回调状态</td>
 							<td class="align-right">{{ getOrderRes.user_order_success ? "成功" : "异常" }}</td>
 						</tr>
 					</table>
 				</view>
 			</view>
-		</uni-popup>
+		</view>
 		
 
-		<button @click="refund">发起退款</button>
+		<!-- <button @click="refund">发起退款</button>
 		<view class="tips">发起退款需要admin权限，本示例未对接登录功能</view>
-		<button @click="getRefund">查询退款状态</button>
+		<button @click="getRefund">查询退款状态</button> -->
 
 		
 		<!-- 统一支付组件，注意：vue3下ref不可以等于组件名，因此这里ref="pay" 而不能是 ref="uniPay" -->
@@ -87,6 +87,7 @@
 				
 				transaction_id:"", // 查询订单接口的查询条件
 				getOrderRes:{}, // 查询订单支付成功后的返回值
+				getOrderPopupShow: false
 			}
 		},
 		onLoad(options={}) {
@@ -135,18 +136,17 @@
 			},
 			// 打开查询订单的弹窗
 			getOrderPopup(key){
-				if (key) {
-					this.$refs.getOrderPopup.open();
-				} else {
-					this.$refs.getOrderPopup.close();
+				this.getOrderPopupShow = key;
+				if (key && this.out_trade_no) {
+					this.getOrder();
 				}
 			},
 			// 查询支付状态
 			async getOrder() {
 				this.getOrderRes = {};
 				let res = await this.$refs.pay.getOrder({
-					//out_trade_no: this.out_trade_no, // 插件支付单号 两者传1个即可
-					transaction_id: this.transaction_id, // 第三方单号 两者传1个即可
+					out_trade_no: this.out_trade_no, // 插件支付单号 两者传1个即可
+					//transaction_id: this.transaction_id, // 第三方单号 两者传1个即可
 					await_notify: true
 				});
 				if (res) {
@@ -349,12 +349,35 @@
 		font-size: 24rpx;
 		color: #565656;
 	}
-	
+	.get-order-popup-box {
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		background-color: rgba(0,0,0,0.5);
+		display: flex;
+		justify-content: center;
+		align-items: center;
+	}
+	.get-order-popup-mask {
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		z-index: 1;
+		background-color: rgba(0,0,0,0.5);
+	}
 	.get-order-popup{
+		width: 80%;
+		max-width: 800px;
+		position: relative;
+		z-index: 2;
 		background-color: #ffffff;
 		padding: 30rpx;
 		height: 60vh;
-		border-radius: 30rpx 30rpx 0 0;
+		border-radius: 30rpx;
 		overflow: hidden;
 	}
 	.mt20{
@@ -366,15 +389,20 @@
 	}
 	
 	.table{
+		width: 100%;
 		font-size: 24rpx;
+	}
+	.tr {
+		display: flex;
+		width: 100%;
 	}
 	.align-left{
 		text-align: left;
-		width: 50%;
+		width: 100px;
 	}
 	.align-right{
 		text-align: right;
-		width: 50%;
+		flex: 1;
 	}
 	
 	

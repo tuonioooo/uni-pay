@@ -1,5 +1,5 @@
 ## 2.3.0（2024-12-06）
-- 【重要】新增华为支付 [配置参数](https://doc.dcloud.net.cn/uniCloud/uni-pay/uni-app.html#config-huawei-mp)
+- 【重要】新增华为支付 [配置参数](https://doc.dcloud.net.cn/uniCloud/uni-pay/uni-app.html#config-huawei-mp) [注意事项](https://doc.dcloud.net.cn/uniCloud/uni-pay/uni-app.html#tips-huawei)
 ## 2.2.4（2024-11-29）
 - 【修复】微信支付v3支付报 response signature verification failed 的问题
 ## 2.2.3（2024-09-28）
