@@ -133,5 +133,26 @@ module.exports = {
 			"encodingAESKey": "", // 必须43位，微信小程序消息加密密钥，在开发 - 开发管理 - 消息推送 - EncodingAESKey(消息加解密密钥)
 			"sandbox": false, // 是否是沙箱环境（注意：沙箱环境异步回调可能有延迟，建议直接正式环境测试）
 		}
+	},
+	// 华为支付
+	"huawei": {
+		// 华为 - 元服务支付
+		"mp": {
+			"appId": "", // 应用的apId
+			"mchId": "", // 商户号
+			"mchAuthId": "", // 商户证书编号
+			"mchPrivateKey": "", // 商户私钥内容
+			"platformPublicKey": "", // 华为支付公钥
+			"clientType": "mp-harmony" // 固定 mp-harmony 请勿修改
+		},
+		// 华为 - APP支付
+		"app": {
+			"appId": "", // 应用的apId
+			"mchId": "", // 商户号
+			"mchAuthId": "", // 商户证书编号
+			"mchPrivateKey": "", // 商户私钥内容
+			"platformPublicKey": "", // 华为支付公钥
+			"clientType": "app-harmony" // 固定 app-harmony 请勿修改
+		}
 	}
 }

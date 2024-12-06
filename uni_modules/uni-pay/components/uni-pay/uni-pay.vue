@@ -282,6 +282,7 @@
 					custom: options.custom,
 					other: options.other,
 					wxpay_virtual: options.wxpay_virtual, // 微信小程序虚拟支付需要
+					biz_type: options.biz_type, // 华为支付需要
 				};
 				if (myOpenid) {
 					createOrderData.openid = myOpenid;
@@ -373,6 +374,9 @@
 							// #endif
 							// #ifdef APP || MP-ALIPAY
 							orderInfo: res.order,
+							// #endif
+							// #ifdef MP-HARMONY || APP-HARMONY
+							orderStr: res.order,
 							// #endif
 							...res.order,
 							success:(res)=>{

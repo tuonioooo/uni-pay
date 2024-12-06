@@ -56,6 +56,13 @@
 				</view>
 			</view>
 		</uni-popup>
+		
+
+		<button @click="refund">发起退款</button>
+		<view class="tips">发起退款需要admin权限，本示例未对接登录功能</view>
+		<button @click="getRefund">查询退款状态</button>
+
+		
 		<!-- 统一支付组件，注意：vue3下ref不可以等于组件名，因此这里ref="pay" 而不能是 ref="uniPay" -->
 		<uni-pay ref="pay" :adpid="adpid" height="70vh" return-url="/pages/order-detail/order-detail" logo="/static/logo.png" @success="onSuccess" @create="onCreate" @fail="onFail"></uni-pay>
 	</view>
@@ -71,8 +78,8 @@
 				description: "测试订单", // 支付描述
 				type: "test", // 支付回调类型 如 recharge 代表余额充值 goods 代表商品订单（可自定义，任意英文单词都可以，只要你在 uni-pay-co/notify/目录下创建对应的 xxx.js文件进行编写对应的回调逻辑即可）
 				//qr_code: true, // 是否强制使用扫码支付
-				openid:"", // 微信公众号需要
-				custom:{
+				biz_type: "100002", // 业务类型，华为支付必传
+				custom: {
 					a: "a",
 					b: 1
 				},
@@ -123,6 +130,7 @@
 					qr_code: this.qr_code, // 是否强制使用扫码支付
 					openid: this.openid, // 微信公众号需要
 					custom: this.custom, // 自定义数据
+					biz_type: this.biz_type, // 业务类型，华为支付必传
 				});
 			},
 			// 打开查询订单的弹窗

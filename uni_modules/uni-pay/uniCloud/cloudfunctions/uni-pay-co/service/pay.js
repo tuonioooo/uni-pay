@@ -56,6 +56,7 @@ class service {
 		// 初始化uniPayInstance
 		let uniPayInstance = await this.initUniPayInstance({ provider, provider_pay_type });
 		let notifyType = await uniPayInstance.checkNotifyType(httpInfo);
+		const returnNotifySUCCESS = typeof uniPayInstance.returnNotifySuccess === "function" ? uniPayInstance.returnNotifySuccess : libs.common.returnNotifySUCCESS;
 		console.log('notifyType: ', notifyType)
 		if (notifyType === "token") {
 			let verifyResult = await uniPayInstance.verifyTokenNotify(httpInfo);
@@ -70,7 +71,7 @@ class service {
 		if (notifyType !== "payment") {
 			// 非支付通知直接返回成功
 			console.log(`---------!非支付通知!---------`);
-			return libs.common.returnNotifySUCCESS({ provider, provider_pay_type });
+			return returnNotifySUCCESS({ provider, provider_pay_type });
 		}
 		// 支付通知，验证签名
 		let verifyResult = await uniPayInstance.verifyPaymentNotify(httpInfo);
@@ -90,9 +91,10 @@ class service {
 			resultCode, // 微信支付v2和支付宝支付判断成功的字段
 			openid,
 			appId,
+			returnCode,
 			tradeState, // 微信支付v3和微信虚拟支付判断支付成功的字段
 		} = verifyResult;
-		if (resultCode == "SUCCESS" || tradeState === "SUCCESS") {
+		if (returnCode == "SUCCESS" || resultCode == "SUCCESS" || tradeState === "SUCCESS") {
 			let time = Date.now();
 			let payOrderInfo = await dao.uniPayOrders.updateAndReturn({
 				whereJson: {
@@ -157,10 +159,10 @@ class service {
 				console.log('verifyResult:', verifyResult);
 			}
 		} else {
-			console.log('verifyResult:', verifyResult);
+			console.log('未检测到支付成功的状态字段，verifyResult:', verifyResult);
 		}
 
-		return libs.common.returnNotifySUCCESS({ provider, provider_pay_type });
+		return returnNotifySUCCESS({ provider, provider_pay_type });
 	}
 
 	/**
@@ -192,6 +194,7 @@ class service {
 			clientInfo, // 客户端信息
 			cloudInfo, // 云端信息
 			wxpay_virtual, // 仅用于微信虚拟支付
+			biz_type, // 业务类型，仅用于华为支付
 		} = data;
 		let subject = description;
 		let body = description;
@@ -271,7 +274,8 @@ class service {
 		});
 		res.provider_pay_type = provider_pay_type;
 		// 拼接实际异步回调地址
-		let finalNotifyUrl = `${currentNotifyUrl}${notifyPath}${provider}-${provider_pay_type}`;
+		let currentNotifyPath = `${notifyPath}${provider}-${provider_pay_type}`;
+		let finalNotifyUrl = `${currentNotifyUrl}${currentNotifyPath}`;
 
 		// 获取uniPay交易类型
 		let tradeType = libs.common.getTradeType({ provider, provider_pay_type });
@@ -350,6 +354,8 @@ class service {
 						// 计算支付金额
 						total_fee = expand_data.buy_quantity * expand_data.goods_price;
 					}
+				} else if (provider === "huawei") {
+					getOrderInfoParam.bizType = biz_type;
 				}
 				orderInfo = await uniPayInstance.getOrderInfo(getOrderInfoParam);
 				if (qr_code && orderInfo.codeUrl) {
@@ -424,6 +430,8 @@ class service {
 				custom,
 				create_date,
 				expand_data,
+				notify_url: currentNotifyUrl,
+				notify_path: currentNotifyPath,
 				stat_data: {
 					platform: stat_platform,
 					app_version: clientInfo.appVersion,
@@ -607,9 +615,13 @@ class service {
 			// });
 			// refundParams.leftFee = orderQueryRes.leftFee;
 		}
+		if (payOrderInfo.provider === "huawei") {
+			refundParams.notifyUrl = `${payOrderInfo.notify_url}${payOrderInfo.notify_path}`;
+		}
 		console.log(`---- ${out_trade_no} -- ${outRefundNo} -- ${totalFee/100} -- ${refundFee/100}`)
 		// 退款操作
 		try {
+			console.log('refundParams: ', refundParams)
 			res.result = await uniPayInstance.refund(refundParams);
 		} catch (err) {
 			console.error(err);
@@ -696,6 +708,7 @@ class service {
 			if (provider === "wxpay-virtual") {
 				refundQueryJson.openid = payOrderInfo.openid;
 			}
+			console.log('refundQueryJson: ', refundQueryJson)
 			queryRes = await uniPayInstance.refundQuery(refundQueryJson);
 		} catch (err) {
 			throw { errCode: ERROR[53003], errMsg: err.errMsg };
@@ -1050,7 +1063,7 @@ class service {
 			uniPayInstance = uniPay.initWeixinVirtualPayment(uniPayConifg);
 		} else if (provider === "huawei") {
 			// 华为支付
-			uniPayInstance = uniPay.initHuaWei(uniPayConifg);
+			uniPayInstance = uniPay.initHuawei(uniPayConifg);
 		} else {
 			throw new Error(`${provider} : 不支持的支付方式`);
 		}
