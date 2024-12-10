@@ -1,3 +1,5 @@
+## 2.3.1（2024-12-10）
+- 【重要】微信支付v3支持微信支付公钥模式
 ## 2.3.0（2024-12-06）
 - 【重要】新增华为支付 [配置参数](https://doc.dcloud.net.cn/uniCloud/uni-pay/uni-app.html#config-huawei-mp) [注意事项](https://doc.dcloud.net.cn/uniCloud/uni-pay/uni-app.html#tips-huawei)
 ## 2.2.4（2024-11-29）
