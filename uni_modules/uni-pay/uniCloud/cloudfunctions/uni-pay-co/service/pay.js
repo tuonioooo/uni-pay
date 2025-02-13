@@ -276,13 +276,16 @@ class service {
 		// 拼接实际异步回调地址
 		let currentNotifyPath = `${notifyPath}${provider}-${provider_pay_type}`;
 		let finalNotifyUrl = `${currentNotifyUrl}${currentNotifyPath}`;
-
+		let app_auth_token;
+		if (other.app_auth_token) {
+			app_auth_token = app_auth_token;
+		}
 		// 获取uniPay交易类型
 		let tradeType = libs.common.getTradeType({ provider, provider_pay_type });
 
 		let uniPayConifg = await this.getUniPayConfig({ provider, provider_pay_type });
 		// 初始化uniPayInstance
-		let uniPayInstance = await this.initUniPayInstance({ provider, provider_pay_type });
+		let uniPayInstance = await this.initUniPayInstance({ provider, provider_pay_type, app_auth_token });
 
 		// 获取支付信息
 		let getOrderInfoParam = {
@@ -432,6 +435,7 @@ class service {
 				expand_data,
 				notify_url: currentNotifyUrl,
 				notify_path: currentNotifyPath,
+				app_auth_token,
 				stat_data: {
 					platform: stat_platform,
 					app_version: clientInfo.appVersion,
@@ -1052,6 +1056,9 @@ class service {
 			}
 		} else if (provider === "alipay") {
 			// 支付宝
+			if (data.app_auth_token) {
+				uniPayConifg.appAuthToken = data.app_auth_token;
+			}
 			uniPayInstance = uniPay.initAlipay(uniPayConifg);
 		} else if (provider === "appleiap") {
 			// ios内购
