@@ -195,6 +195,7 @@ class service {
 			cloudInfo, // 云端信息
 			wxpay_virtual, // 仅用于微信虚拟支付
 			biz_type, // 业务类型，仅用于华为支付
+			app_auth_token,
 		} = data;
 		let subject = description;
 		let body = description;
@@ -276,10 +277,7 @@ class service {
 		// 拼接实际异步回调地址
 		let currentNotifyPath = `${notifyPath}${provider}-${provider_pay_type}`;
 		let finalNotifyUrl = `${currentNotifyUrl}${currentNotifyPath}`;
-		let app_auth_token;
-		if (other.app_auth_token) {
-			app_auth_token = app_auth_token;
-		}
+		
 		// 获取uniPay交易类型
 		let tradeType = libs.common.getTradeType({ provider, provider_pay_type });
 
