@@ -1,6 +1,6 @@
 {
 	"pages": [
-		// #ifndef MP-HARMONY || APP-HARMONY
+		// #ifndef MP-HARMONY
 		{
 			"path": "pages/index/index",
 			"style": {
@@ -8,7 +8,7 @@
 			}
 		},
 		// #endif
-		// #ifdef MP-HARMONY || APP-HARMONY
+		// #ifdef MP-HARMONY
 		{
 			"path": "pages/huawei/huawei",
 			"style": {
