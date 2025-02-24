@@ -4,3 +4,4 @@ unpackage
 node_modules
 package-lock.json
 harmony-mp-configs/
+harmony-configs/

@@ -7,5 +7,6 @@ unpackage/
 .vscode
 .hbuilderx
 package-lock.json
-/uniCloud-tcb/database/*.jql
-/harmony-mp-configs/
+uniCloud-tcb/database/*.jql
+harmony-mp-configs/
+harmony-configs/
