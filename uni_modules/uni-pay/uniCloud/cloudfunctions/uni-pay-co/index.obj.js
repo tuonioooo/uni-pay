@@ -100,20 +100,10 @@ module.exports = {
 			cloudInfo, // 兼容云对象调用云对象模式
 			wxpay_virtual, // 仅用于微信虚拟支付
 			biz_type, // 业务类型，仅用于华为支付
+			app_auth_token,
+			sub_app_id,
+			sub_mch_id,
 		} = data;
-
-
-		let fieldFilter = ["app_auth_token", "sub_app_id", "sub_mch_id"];
-		let filterData = {};
-		if (other) {
-			for (let i = 0; i < fieldFilter.length; i++) {
-				let field = fieldFilter[i];
-				if (other[field]) {
-					filterData[field] = other[field];
-					delete other[field];
-				}
-			}
-		}
 
 		if (!clientInfo) clientInfo = this.getClientInfo();
 		if (!cloudInfo) cloudInfo = this.getCloudInfo();
@@ -126,7 +116,7 @@ module.exports = {
 			// 这里可以写 app_auth_token 转换逻辑，比如前端传过来的app_auth_token是别名，然后再从数据库中获取真实的 app_auth_token
 			return app_auth_token;
 		}
-		if (filterData.app_auth_token) {
+		if (app_auth_token) {
 			app_auth_token = await getAppAuthToken(app_auth_token);
 		}
 		let res = await service.pay.createOrder({
@@ -145,7 +135,9 @@ module.exports = {
 			cloudInfo,
 			wxpay_virtual,
 			biz_type,
-			...filterData
+			app_auth_token,
+			sub_app_id,
+			sub_mch_id,
 		});
 
 		return res;

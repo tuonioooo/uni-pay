@@ -283,6 +283,9 @@
 					other: options.other,
 					wxpay_virtual: options.wxpay_virtual, // 微信小程序虚拟支付需要
 					biz_type: options.biz_type, // 华为支付需要
+					app_auth_token: options.app_auth_token,
+					sub_app_id: options.sub_app_id,
+					sub_mch_id: options.sub_mch_id,
 				};
 				if (myOpenid) {
 					createOrderData.openid = myOpenid;
