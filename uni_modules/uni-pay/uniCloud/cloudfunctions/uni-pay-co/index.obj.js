@@ -23,8 +23,8 @@ module.exports = {
 		} else {
 			clientInfo = this.getClientInfo();
 		}
-		
-		if (['zh-Hans','en'].indexOf(clientInfo.locale) === -1) {
+
+		if (['zh-Hans', 'en'].indexOf(clientInfo.locale) === -1) {
 			clientInfo.locale = 'zh-Hans';
 		}
 
@@ -100,21 +100,35 @@ module.exports = {
 			cloudInfo, // 兼容云对象调用云对象模式
 			wxpay_virtual, // 仅用于微信虚拟支付
 			biz_type, // 业务类型，仅用于华为支付
-			app_auth_token, // 由于app_auth_token明文暴露在前端不安全，因此建议自己通过app_auth_token标识字段配合查询指定数据库表来获取app_auth_token（这部分逻辑需要自己实现）
 		} = data;
-	
+
+
+		let fieldFilter = ["app_auth_token", "sub_app_id", "sub_mch_id"];
+		let filterData = {};
+		if (other) {
+			for (let i = 0; i < fieldFilter.length; i++) {
+				let field = fieldFilter[i];
+				if (other[field]) {
+					filterData[field] = other[field];
+					delete other[field];
+				}
+			}
+		}
+
 		if (!clientInfo) clientInfo = this.getClientInfo();
 		if (!cloudInfo) cloudInfo = this.getCloudInfo();
 
 		// 获取当前登录的user_id
 		let user_id = this.getUserId();
-		
+
+		// 由于app_auth_token明文暴露在前端不安全，因此建议自己通过app_auth_token标识字段配合查询指定数据库表来获取app_auth_token（这部分逻辑需要自己实现）
 		const getAppAuthToken = async (app_auth_token) => {
-			// 这里可以写 app_auth_token 转换逻辑，比如从数据库中获取真实的 app_auth_token
+			// 这里可以写 app_auth_token 转换逻辑，比如前端传过来的app_auth_token是别名，然后再从数据库中获取真实的 app_auth_token
 			return app_auth_token;
 		}
-		app_auth_token = await getAppAuthToken(app_auth_token);
-
+		if (filterData.app_auth_token) {
+			app_auth_token = await getAppAuthToken(app_auth_token);
+		}
 		let res = await service.pay.createOrder({
 			provider,
 			total_fee,
@@ -131,7 +145,7 @@ module.exports = {
 			cloudInfo,
 			wxpay_virtual,
 			biz_type,
-			app_auth_token
+			...filterData
 		});
 
 		return res;

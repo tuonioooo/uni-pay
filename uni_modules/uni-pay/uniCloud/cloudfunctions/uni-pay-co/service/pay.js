@@ -196,6 +196,8 @@ class service {
 			wxpay_virtual, // 仅用于微信虚拟支付
 			biz_type, // 业务类型，仅用于华为支付
 			app_auth_token,
+			sub_app_id,
+			sub_mch_id,
 		} = data;
 		let subject = description;
 		let body = description;
@@ -283,8 +285,7 @@ class service {
 
 		let uniPayConifg = await this.getUniPayConfig({ provider, provider_pay_type });
 		// 初始化uniPayInstance
-		let uniPayInstance = await this.initUniPayInstance({ provider, provider_pay_type, app_auth_token });
-
+		let uniPayInstance = await this.initUniPayInstance({ provider, provider_pay_type, app_auth_token, sub_app_id, sub_mch_id });
 		// 获取支付信息
 		let getOrderInfoParam = {
 			openid: openid,
@@ -434,6 +435,8 @@ class service {
 				notify_url: currentNotifyUrl,
 				notify_path: currentNotifyPath,
 				app_auth_token,
+				sub_app_id,
+				sub_mch_id,
 				stat_data: {
 					platform: stat_platform,
 					app_version: clientInfo.appVersion,
@@ -1014,11 +1017,25 @@ class service {
 		let {
 			provider,
 			provider_pay_type,
+			sub_app_id,
+			sub_mch_id,
+			app_auth_token
 		} = data;
 		if (config && config[provider] && config[provider][provider_pay_type]) {
 			let uniPayConfig = config[provider][provider_pay_type];
 			if (!uniPayConfig.appId && provider !== "appleiap") {
 				throw new Error(`uni-pay配置${provider}.${provider_pay_type}节点下的appId不能为空`);
+			}
+			if (provider === "wxpay" && sub_mch_id) {
+				uniPayConfig = Object.assign({}, uniPayConfig, {
+					subAppId: sub_app_id,
+					subMchId: sub_mch_id,
+				});
+			}
+			if (provider === "alipay" && app_auth_token) {
+				uniPayConfig = Object.assign({}, uniPayConfig, {
+					appAuthToken: app_auth_token
+				});
 			}
 			return uniPayConfig;
 		} else {
@@ -1054,9 +1071,6 @@ class service {
 			}
 		} else if (provider === "alipay") {
 			// 支付宝
-			if (data.app_auth_token) {
-				uniPayConifg.appAuthToken = data.app_auth_token;
-			}
 			uniPayInstance = uniPay.initAlipay(uniPayConifg);
 		} else if (provider === "appleiap") {
 			// ios内购
