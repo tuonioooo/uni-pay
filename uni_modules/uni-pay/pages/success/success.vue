@@ -24,12 +24,11 @@
 		<!-- 广告位开始 -->
 		<view class="uni-ad">
 			<!-- 红包广告-->
-			<ad-interactive v-if="options.adpid" :adpid="options.adpid" v-slot:default="{data, loading, error}" open-page-path="/uni_modules/uni-pay/pages/ad-interactive-webview/ad-interactive-webview" @error="onaderror">
+			<!-- <ad-interactive v-if="options.adpid" :adpid="options.adpid" v-slot:default="{data, loading, error}" open-page-path="/uni_modules/uni-pay/pages/ad-interactive-webview/ad-interactive-webview" @error="onaderror">
 				<view v-if="data" class="ad-interactive">
-					<!-- 可以自定义此图片，组件提供了默认素材，通过 uni-ad 后台配置 -->
 					<image :src="data.imgUrl" mode="widthFix"></image>
 				</view>
-			</ad-interactive>
+			</ad-interactive> -->
 			<!-- #ifndef MP-WEIXIN -->
 			<!-- 注意：h5下的广告出来有延迟，后续要优化 -->
 			<!-- <ad v-if="options.adpid" :adpid="options.adpid" type="banner" @error="onaderror"></ad> -->
