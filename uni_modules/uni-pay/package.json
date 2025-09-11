@@ -1,7 +1,7 @@
 {
   "id": "uni-pay",
   "displayName": "uni-pay",
-  "version": "2.3.3",
+  "version": "2.3.4",
   "description": "更简单的支付接口调用方式、拉齐不同支付平台",
   "keywords": [
     "uni-pay",
@@ -13,8 +13,8 @@
   "repository": "https://gitcode.net/dcloud/uni-pay.git",
   "engines": {
     "HBuilderX": "^3.1.0",
-    "uni-app": "^4.03",
-    "uni-app-x": "^4.03"
+    "uni-app": "^4.36",
+    "uni-app-x": ""
   },
   "dcloudext": {
     "sale": {
@@ -73,7 +73,7 @@
           "mp": {
             "weixin": "√",
             "alipay": "√",
-            "toutiao": "√",
+            "toutiao": "x",
             "baidu": "x",
             "kuaishou": "x",
             "jd": "x",
