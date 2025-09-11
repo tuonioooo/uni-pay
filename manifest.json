@@ -100,7 +100,9 @@
             "bundleName" : "io.dcloud.hellouniapp.h",
             "modules" : {
                 "uni-payment" : {
-                    "alipay" : {}
+                    "alipay" : {},
+                    "wxpay" : {},
+                    "huawei" : {}
                 }
             }
         }
