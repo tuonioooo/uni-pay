@@ -57,13 +57,13 @@ util.checkPlatform = function() {
 	let system = {
 		win: false,
 		mac: false,
-		xll: false
+		x11: false
 	};
 	let p = navigator.platform;
 	system.win = p.indexOf("Win") == 0;
 	system.mac = p.indexOf("Mac") == 0;
 	system.x11 = p == "X11" || p.indexOf("Linux") == 0;
-	if (system.win || system.mac || system.xll) {
+	if (system.win || system.mac || system.x11) {
 		let ua = navigator.userAgent.toLowerCase();
 		if (ua.indexOf("micromessenger") > -1) {
 			// 微信开发者工具下访问（注意微信开发者工具下无法唤起微信公众号支付）
