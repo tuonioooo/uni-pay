@@ -18,6 +18,7 @@ const sentence = {
 	51012: 'Invalid buy_quantity',
 	52001: 'NotExist payOrder',
 	52002: 'NotExist notifyUrl',
+	52003: 'NotExist configDirectory',
 	53001: 'Create payment error',
 	53002: 'Refund error',
 	53003: 'Query refund error',

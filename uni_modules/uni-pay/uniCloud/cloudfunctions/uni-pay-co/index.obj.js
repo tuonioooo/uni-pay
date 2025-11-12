@@ -103,6 +103,7 @@ module.exports = {
 			app_auth_token,
 			sub_app_id,
 			sub_mch_id,
+			config_directory, // 指定支付配置目录
 		} = data;
 
 		if (!clientInfo) clientInfo = this.getClientInfo();
@@ -138,6 +139,7 @@ module.exports = {
 			app_auth_token,
 			sub_app_id,
 			sub_mch_id,
+			config_directory,
 		});
 
 		return res;
@@ -234,6 +236,7 @@ module.exports = {
 			provider,
 			code,
 			clientInfo, // 兼容云对象调用云对象模式
+			config_directory
 		} = data;
 
 		if (!clientInfo) clientInfo = this.getClientInfo();
@@ -241,7 +244,8 @@ module.exports = {
 		res = await service.pay.getOpenid({
 			provider,
 			code,
-			clientInfo
+			clientInfo,
+			config_directory
 		});
 
 		return res;
@@ -262,8 +266,8 @@ module.exports = {
 			provider,
 			provider_pay_type
 		} = data;
-		// 注意，前往不要直接把 conifg 内的所有内容返回给前端
-		let conifg = service.pay.getConfig();
+		// 注意，千万不要直接把 conifg 内的所有内容返回给前端
+		let conifg = service.pay.getConfig(data);
 		try {
 			return {
 				errorCode: 0,

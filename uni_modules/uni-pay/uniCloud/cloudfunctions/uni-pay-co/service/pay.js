@@ -29,8 +29,22 @@ class service {
 	/**
 	 * 获取支付插件的完整配置
 	 */
-	getConfig() {
-		return config;
+	getConfig(data = {}) {
+		let {
+			config_directory
+		} = data;
+		let realityConfig = {};
+		if (config_directory && config_directory !== "default") {
+			const directoryConfig = configCenter({ pluginId: 'uni-pay' }).requireFile(`${config_directory}/config.js`);
+			if (!directoryConfig) {
+				throw { errCode: ERROR[52003] };
+			}
+			// 合并配置
+			realityConfig = Object.assign({}, config, directoryConfig);
+		} else {
+			realityConfig = config;
+		}
+		return realityConfig;
 	}
 
 	/**
@@ -45,16 +59,20 @@ class service {
 		} = data;
 		console.log('httpInfo: ', httpInfo);
 		let path = httpInfo.path;
-		let pay_type = path.substring(notifyPath.length);
+		let notifyPathSplit = path.substring(notifyPath.length).split("/");
+		
+		let pay_type = notifyPathSplit[0]; // 获取支付方式
 		let provider = pay_type.split("-")[0]; // 获取支付供应商
 		let provider_pay_type = pay_type.split("-")[1]; // 获取支付方式
+		
+		let config_directory = notifyPathSplit[1]; // 获取使用的配置目录
 		if (isWxpayVirtual) {
 			// 微信虚拟支付固定参数
 			provider = "wxpay-virtual";
 			provider_pay_type = "mp";
 		}
 		// 初始化uniPayInstance
-		let uniPayInstance = await this.initUniPayInstance({ provider, provider_pay_type });
+		let uniPayInstance = await this.initUniPayInstance({ provider, provider_pay_type, config_directory });
 		let notifyType = await uniPayInstance.checkNotifyType(httpInfo);
 		const returnNotifySUCCESS = typeof uniPayInstance.returnNotifySuccess === "function" ? uniPayInstance.returnNotifySuccess : libs.common.returnNotifySUCCESS;
 		console.log('notifyType: ', notifyType)
@@ -198,6 +216,7 @@ class service {
 			app_auth_token,
 			sub_app_id,
 			sub_mch_id,
+			config_directory = "default", // 支付配置所在目录
 		} = data;
 		let subject = description;
 		let body = description;
@@ -277,15 +296,15 @@ class service {
 		});
 		res.provider_pay_type = provider_pay_type;
 		// 拼接实际异步回调地址
-		let currentNotifyPath = `${notifyPath}${provider}-${provider_pay_type}`;
+		let currentNotifyPath = `${notifyPath}${provider}-${provider_pay_type}/${config_directory}`;
 		let finalNotifyUrl = `${currentNotifyUrl}${currentNotifyPath}`;
 		
 		// 获取uniPay交易类型
 		let tradeType = libs.common.getTradeType({ provider, provider_pay_type });
 
-		let uniPayConifg = await this.getUniPayConfig({ provider, provider_pay_type });
+		let uniPayConifg = await this.getUniPayConfig({ provider, provider_pay_type, config_directory });
 		// 初始化uniPayInstance
-		let uniPayInstance = await this.initUniPayInstance({ provider, provider_pay_type, app_auth_token, sub_app_id, sub_mch_id });
+		let uniPayInstance = await this.initUniPayInstance({ provider, provider_pay_type, config_directory, app_auth_token, sub_app_id, sub_mch_id });
 		// 获取支付信息
 		let getOrderInfoParam = {
 			openid: openid,
@@ -413,6 +432,7 @@ class service {
 			await dao.uniPayOrders.add({
 				provider,
 				provider_pay_type,
+				config_directory,
 				uni_platform: platform,
 				status: 0,
 				type,
@@ -454,6 +474,9 @@ class service {
 				provider,
 				provider_pay_type,
 				provider_appid: uniPayConifg.appId,
+				config_directory,
+				notify_url: currentNotifyUrl,
+				notify_path: currentNotifyPath,
 				custom
 			});
 		}
@@ -810,6 +833,7 @@ class service {
 			provider, // 支付供应商
 			code, // 用户登录获取的code
 			clientInfo, // 客户端环境
+			config_directory,
 		} = data;
 		if (!code) {
 			throw { errCode: ERROR[51002] };
@@ -822,11 +846,11 @@ class service {
 			ua
 		});
 		let needCacheSessionKey = false;
-		let uniPayConifg = await this.getUniPayConfig({ provider, provider_pay_type });
+		let uniPayConifg = await this.getUniPayConfig({ provider, provider_pay_type, config_directory });
 		if (provider === "wxpay") {
 			try {
 				// 如果配置了微信虚拟支付，则使用微信虚拟支付的配置作为微信获取openid的配置
-				let wxpayVirtualPayConifg = await this.getUniPayConfig({ provider: "wxpay-virtual", provider_pay_type: "mp" });
+				let wxpayVirtualPayConifg = await this.getUniPayConfig({ provider: "wxpay-virtual", provider_pay_type: "mp", config_directory });
 				if (wxpayVirtualPayConifg && wxpayVirtualPayConifg.appId && wxpayVirtualPayConifg.secret) {
 					uniPayConifg = wxpayVirtualPayConifg;
 					needCacheSessionKey = true;
@@ -1011,7 +1035,7 @@ class service {
 
 	/**
 	 * 获取对应支付配置
-	 * let uniPayConifg = await this.getUniPayConfig({ provider, provider_pay_type });
+	 * let uniPayConifg = await this.getUniPayConfig({ provider, provider_pay_type, config_directory });
 	 */
 	async getUniPayConfig(data = {}) {
 		let {
@@ -1019,8 +1043,10 @@ class service {
 			provider_pay_type,
 			sub_app_id,
 			sub_mch_id,
-			app_auth_token
+			app_auth_token,
+			config_directory, // 配置目录
 		} = data;
+		let config = this.getConfig(data);
 		if (config && config[provider] && config[provider][provider_pay_type]) {
 			let uniPayConfig = config[provider][provider_pay_type];
 			if (!uniPayConfig.appId && provider !== "appleiap") {
@@ -1045,7 +1071,7 @@ class service {
 
 	/**
 	 * 初始化uniPayInstance
-	 * let uniPayInstance = await service.pay.initUniPayInstance({ provider, provider_pay_type });
+	 * let uniPayInstance = await service.pay.initUniPayInstance({ provider, provider_pay_type, config_directory });
 	 */
 	async initUniPayInstance(data = {}) {
 		let {

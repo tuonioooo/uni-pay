@@ -178,32 +178,6 @@
 			}
 		},
 		async mounted() {
-			let code;
-			let res;
-			if (!myOpenid) {
-				// #ifdef MP-WEIXIN
-				code = await this.getCode();
-				res = await this.getOpenid({
-					provider: "wxpay",
-					code
-				});
-				if (res) {
-					myOpenid = res.openid;
-					this.openid = res.openid;
-				} 
-				// #endif
-				// #ifdef MP-ALIPAY
-				code = await this.getCode();
-				res = await this.getOpenid({
-					provider: "alipay",
-					code
-				});
-				if (res) {
-					myOpenid = res.openid;
-					this.openid = res.openid;
-				}
-				// #endif
-			}
 			// #ifndef MP
 			// 如果不是小程序，则请求云端获取支持的支付方式
 			let getPayProviderFromCloudRes = await this.getPayProviderFromCloud();
@@ -273,7 +247,6 @@
 				let createOrderData = {
 					provider: options.provider,
 					total_fee: options.total_fee,
-					openid: myOpenid,
 					order_no: options.order_no,
 					out_trade_no: options.out_trade_no,
 					description: options.description,
@@ -286,9 +259,13 @@
 					app_auth_token: options.app_auth_token,
 					sub_app_id: options.sub_app_id,
 					sub_mch_id: options.sub_mch_id,
+					config_directory: options.config_directory
 				};
-				if (myOpenid) {
-					createOrderData.openid = myOpenid;
+				let openid = await this._getOpenid({
+					config_directory: options.config_directory
+				});
+				if (openid) {
+					createOrderData.openid = openid;
 				}
 				// #ifdef H5
 				if (options.openid && options.provider === "wxpay") createOrderData.openid = options.openid;
@@ -471,6 +448,9 @@
 			// 根据code获取openid
 			async getOpenid(data = {}) {
 				try {
+					const uniPayCo = uniCloud.importObject("uni-pay-co", {
+						customUI: true
+					});
 					let res = await uniPayCo.getOpenid(data);
 					if (typeof data.success === "function") data.success(res);
 					return res;
@@ -551,6 +531,39 @@
 					return;
 				}
 				return this.createOrder({ provider: provider })
+			},
+			// 获取小程序openid
+			async _getOpenid(data = {}) {
+				let code;
+				let res;
+				if (!myOpenid) {
+					let { config_directory } = data;
+					// #ifdef MP-WEIXIN
+					code = await this.getCode();
+					res = await this.getOpenid({
+						provider: "wxpay",
+						code,
+						config_directory
+					});
+					if (res) {
+						myOpenid = res.openid;
+						this.openid = res.openid;
+					} 
+					// #endif
+					// #ifdef MP-ALIPAY
+					code = await this.getCode();
+					res = await this.getOpenid({
+						provider: "alipay",
+						code,
+						config_directory
+					});
+					if (res) {
+						myOpenid = res.openid;
+						this.openid = res.openid;
+					}
+					// #endif
+				}
+				return myOpenid;
 			},
 			// ios内购支付逻辑
 			async _appleiapCreateOrder(options){
