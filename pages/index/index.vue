@@ -32,7 +32,7 @@
 			<view class="get-order-popup">
 				<view class="label">第三方交易单号：</view>
 				<view class="mt20">
-					<input class="pd2030" v-model="transaction_id" placeholder="请输入" />
+					<input class="pd1015" v-model="transaction_id" placeholder="请输入" />
 					<view class="tips">可从支付宝账单（订单号）、微信账单（交易单号）中复制</view>
 				</view>
 				<view class="mt20">
@@ -447,47 +447,48 @@
 
 <style lang="scss" scoped>
 	.app{
-		padding: 30rpx;
+		padding: 15px;
+		font-size: 16px;
 	}
 	input {
 		border: 1px solid #f3f3f3;
-		padding: 10rpx;
+		padding: 5px;
 		width: 100%;
 		box-sizing: border-box;
-		height: 80rpx;
+		height: 40px;
 	}
 
 	button {
-		margin-top: 20rpx;
+		margin-top: 10px;
 	}
 	
 	.label{
-		margin: 10rpx 0;
+		margin: 5px 0;
 	}
 	
 	.tips{
-		margin-top: 20rpx;
-		font-size: 24rpx;
+		margin-top: 10px;
+		font-size: 12px;
 		color: #565656;
 	}
 	
 	.get-order-popup{
 		background-color: #ffffff;
-		padding: 30rpx;
+		padding: 15px;
 		height: 60vh;
-		border-radius: 30rpx 30rpx 0 0;
+		border-radius: 15px 15px 0 0;
 		overflow: hidden;
 	}
 	.mt20{
-		margin-top: 20rpx;
+		margin-top: 10px;
 	}
 	
-	.pd2030{
-		padding: 20rpx 30rpx;
+	.pd1015{
+		padding: 10px 15px;
 	}
 	
 	.table{
-		font-size: 24rpx;
+		font-size: 12px;
 	}
 	.align-left{
 		text-align: left;

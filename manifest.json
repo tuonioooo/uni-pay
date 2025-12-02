@@ -97,7 +97,7 @@
     },
     "app-harmony" : {
         "distribute" : {
-            "bundleName" : "io.dcloud.hellouniapp.h",
+            "bundleName" : "io.dcloud.uniappx",
             "modules" : {
                 "uni-payment" : {
                     "alipay" : {},
@@ -105,6 +105,11 @@
                     "huawei" : {}
                 }
             }
+        }
+    },
+    "mp-harmony" : {
+        "distribute" : {
+            "bundleName" : "com.atomicservice.5765880207855932629"
         }
     }
 }

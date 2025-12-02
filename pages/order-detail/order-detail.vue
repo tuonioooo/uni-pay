@@ -22,6 +22,7 @@
 
 <style lang="scss" scoped>
 	.app{
-		padding: 30rpx;
+		padding: 15px;
+		font-size: 16px;
 	}
 </style>

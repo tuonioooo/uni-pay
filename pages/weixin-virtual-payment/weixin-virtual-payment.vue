@@ -418,55 +418,56 @@
 
 <style lang="scss" scoped>
 	.app {
-		padding: 30rpx;
+		padding: 15px;
+		font-size: 16px;
 	}
 
 	input {
 		border: 1px solid #f3f3f3;
-		padding: 0 20rpx;
+		padding: 0 10px;
 		width: 100%;
 		box-sizing: border-box;
-		height: 80rpx;
+		height: 40px;
 	}
 
 	button {
-		margin-top: 20rpx;
+		margin-top: 10px;
 	}
 
 	.label {
-		margin: 10rpx 0;
+		margin: 5px 0;
 	}
 
 	.tips {
-		margin-top: 20rpx;
-		font-size: 24rpx;
+		margin-top: 10px;
+		font-size: 12px;
 		color: #565656;
 	}
 
 	.get-order-popup {
 		background-color: #ffffff;
-		padding: 30rpx;
+		padding: 15px;
 		height: 60vh;
-		border-radius: 30rpx 30rpx 0 0;
+		border-radius: 15px 15px 0 0;
 		overflow: hidden;
 	}
 
 	.ml20 {
-		margin-left: 20rpx;
+		margin-left: 10px;
 	}
 
 	.mt20 {
-		margin-top: 20rpx;
+		margin-top: 10px;
 	}
 
 	.table {
-		font-size: 24rpx;
+		font-size: 12px;
 		width: 100%;
 	}
 
 	.table-tr {
 		display: flex;
-		margin-top: 20rpx;
+		margin-top: 10px;
 	}
 
 	.align-left {
@@ -481,6 +482,6 @@
 
 	.ios-tips {
 		color: #e43d33;
-		font-size: 28rpx;
+		font-size: 14px;
 	}
 </style>

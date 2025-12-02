@@ -8,7 +8,13 @@
 			<view class="label">支付金额（单位分，100=1元）：</view>
 			<view><input v-model.number="total_fee" /></view>
 		</view>
-		<button @click="createOrder('huawei')">发起支付</button>
+		
+		<!-- #ifdef APP-HARMONY -->
+		<button @click="createOrder('wxpay')">发起微信支付</button>
+		<button @click="createOrder('alipay')">发起支付宝支付</button>
+		<!-- #endif -->
+		
+		<button @click="createOrder('huawei')">发起华为支付</button>
 		
 		<button @click="getOrderPopup(true)">查询支付状态</button>
 		<!-- 查询支付的弹窗 -->
@@ -17,7 +23,7 @@
 			<view class="get-order-popup">
 				<view class="label">插件支付单号：</view>
 				<view class="mt20">
-					<input class="pd2030" v-model="out_trade_no" placeholder="请输入" />
+					<input class="pd1015" v-model="out_trade_no" placeholder="请输入" />
 				</view>
 				<view class="mt20">
 					<button @click="getOrder">查询支付状态</button>
@@ -326,18 +332,19 @@
 
 <style lang="scss" scoped>
 	.app{
-		padding: 30rpx;
+		padding: 15px;
+		font-size: 16px;
 	}
 	input {
 		border: 1px solid #f3f3f3;
-		padding: 10rpx;
+		padding: 5px;
 		width: 100%;
 		box-sizing: border-box;
-		height: 80rpx;
+		height: 40px;
 	}
 
 	button {
-		margin-top: 20rpx;
+		margin-top: 10px;
 	}
 	
 	.label{
@@ -345,8 +352,8 @@
 	}
 	
 	.tips{
-		margin-top: 20rpx;
-		font-size: 24rpx;
+		margin-top: 10px;
+		font-size: 12px;
 		color: #565656;
 	}
 	.get-order-popup-box {
@@ -375,22 +382,22 @@
 		position: relative;
 		z-index: 2;
 		background-color: #ffffff;
-		padding: 30rpx;
+		padding: 15px;
 		height: 60vh;
-		border-radius: 30rpx;
+		border-radius: 15px;
 		overflow: hidden;
 	}
 	.mt20{
-		margin-top: 20rpx;
+		margin-top: 10px;
 	}
 	
-	.pd2030{
-		padding: 20rpx 30rpx;
+	.pd1015{
+		padding: 10px 15px;
 	}
 	
 	.table{
 		width: 100%;
-		font-size: 24rpx;
+		font-size: 12px;
 	}
 	.tr {
 		display: flex;

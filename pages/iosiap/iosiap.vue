@@ -111,6 +111,7 @@
 <style>
 	.content {
 		padding: 15px;
+		font-size: 16px;
 	}
 
 	button {
