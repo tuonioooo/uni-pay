@@ -352,13 +352,13 @@
 							// #ifdef MP-WEIXIN
 							...res.order,
 							// #endif
-							// #ifdef APP || MP-ALIPAY
+							// #ifdef APP-PLUS || MP-ALIPAY
 							orderInfo: res.order,
+							...res.order,
 							// #endif
 							// #ifdef MP-HARMONY || APP-HARMONY
-							orderStr: res.order,
+							orderInfo: typeof res.order === "object" ? JSON.stringify(res.order) : res.order,
 							// #endif
-							...res.order,
 							success:(res)=>{
 								this._getOrder();
 							},
