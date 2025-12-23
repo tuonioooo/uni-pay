@@ -1,7 +1,7 @@
 # uni-pay
 
 [![](https://img.shields.io/badge/uni--app-插件市场-green.svg)](https://ext.dcloud.net.cn/plugin?id=1835)
-![](https://img.shields.io/badge/license-MIT-blue.svg)
+[![](https://img.shields.io/badge/license-MIT-blue.svg)](https://ext.dcloud.net.cn/plugin?id=1835)
 
 `uni-pay` 是由 DCloud 官方推出的基于 **uni-app** 和 **uniCloud** 的统一支付组件库。它旨在为开发者提供一套简单、统一且安全的支付接入方案。
 
